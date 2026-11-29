@@ -181,6 +181,18 @@ public class MiniMap {
             }
         }
 
+        for (NPC npc : NPCManager.getNpcs()) {
+            if (!npc.isPoPo() || !npc.hasBeenSeen()) continue;
+
+            int row = (int)((npc.getY() + npc.getHeight() / 2f) / city.getCellSize());
+            int col = (int)((npc.getX() + npc.getWidth() / 2f) / city.getCellSize());
+
+            if (row < startRow || row >= startRow + 30 || col < startCol || col >= startCol + 30) continue;
+
+            sr.setColor(Color.TEAL);
+            sr.rect(startX + (col - startCol) * cellSize, startY + (row - startRow) * cellSize, cellSize, cellSize);
+        }
+
         for (Node node : graph.getNodes()) {
             if (!node.isBlocked()) continue;
 

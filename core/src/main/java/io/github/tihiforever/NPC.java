@@ -20,6 +20,11 @@ public class NPC extends Car {
     private ArrayList<Node> path;
     private int currentWaypoint;
 
+    private boolean isPoPo;
+    private boolean hasBeenSeen;
+    private float fineCooldown;
+    private final float detectionRadius = 400f;
+
     public NPC(Graph graph, Pathfinder pathfinder, Taxi taxi, PlayerStats playerStats) {
         super(0, 0);
 
@@ -37,12 +42,15 @@ public class NPC extends Car {
 
         chooseDestination();
         updateHitbox();
+
+        isPoPo = random.nextFloat() < 0.05f;
+        hasBeenSeen = false;
     }
 
     private void chooseDestination() {
         do {
             destinationNode = graph.getNodes().get(random.nextInt(graph.getNodes().size()));
-        } while (destinationNode == currentNode);
+        } while (destinationNode == currentNode || destinationNode.isBlocked());
 
         path = pathfinder.findPath(currentNode, destinationNode);
         currentWaypoint = 0;
@@ -50,6 +58,7 @@ public class NPC extends Car {
 
     public void update(float dt) {
         if (path == null || path.isEmpty()) return;
+        if (fineCooldown > 0) fineCooldown -=dt;
 
         savePreviousPosition();
 
@@ -63,6 +72,17 @@ public class NPC extends Car {
             return;
         }
 
+        if (path.get(currentWaypoint).isBlocked()) {
+            if (destinationNode.isBlocked()) {
+                chooseDestination();
+            } else {
+                path = pathfinder.findPath(currentNode, destinationNode);
+                if (path.isEmpty()) chooseDestination();
+                else currentWaypoint = 1;
+            }
+            return;
+        }
+
         Node target = path.get(currentWaypoint);
 
         float tx = target.getX() - x;
@@ -71,6 +91,7 @@ public class NPC extends Car {
         float distance = (float)Math.sqrt(tx * tx + ty * ty);
 
         if (distance <= 5) {
+            currentNode = target;
             currentWaypoint++;
 
             if (currentWaypoint >= path.size()) {
@@ -92,9 +113,25 @@ public class NPC extends Car {
         y += MathUtils.sinDeg(rotation) * speed * dt;
 
         updateHitbox();
+
+        if (isPoPo && fineCooldown <=0 && taxi.getSpeed() > 800) {
+            float dx = (taxi.getX() + (taxi.getWidth() / 2f)) - (x + width / 2f);
+            float dy = (taxi.getY() + (taxi.getHeight() / 2f)) - (y + height / 2f);
+
+            if (dx * dx + dy * dy <= detectionRadius * detectionRadius) {
+                int fine = (int)(taxi.getSpeed() - 800);
+                playerStats.addMoney(-Math.min(fine, playerStats.getMoney()));
+                hasBeenSeen = true;
+                fineCooldown = 7f;
+            }
+        }
     }
 
     public void draw(ShapeRenderer sr) {
-        super.draw(sr, Color.FIREBRICK);
+        if (isPoPo && hasBeenSeen) super.draw(sr, Color.BLUE);
+        else super.draw(sr, Color.FIREBRICK);
     }
+
+    public boolean isPoPo() {return isPoPo;}
+    public boolean hasBeenSeen() {return hasBeenSeen;}
 }
