@@ -75,7 +75,7 @@ public class GameScreen extends ScreenAdapter {
         jobManager = new JobManager(graph, pathfinder, upgradeManager, 5, playerStats, difficulty);
         randomEventManager = new RandomEventManager(graph);
         miniMap = new MiniMap(city, taxi);
-        npcManager = new NPCManager(NPCgraph, NPCpathfinder, taxi, playerStats, graph.getNodes().size() / 3);
+        npcManager = new NPCManager(NPCgraph, NPCpathfinder, taxi, playerStats, upgradeManager, graph.getNodes().size() / 3);
 
         startNode = graph.getClosestNode(taxi.getX(), taxi.getY());
         if (!graph.getNodes().isEmpty()) {
@@ -411,6 +411,7 @@ public class GameScreen extends ScreenAdapter {
             else if (achievementNotification == 7) achievementText = "Perfectionist - 500£\n(Reach at least 4.5 reputation)";
             else if (achievementNotification == 8) achievementText = "Busy Bee - £100\n(Complete 25 jobs)";
             else if (achievementNotification == 9) achievementText = "Clean Getaway - £800\n(Complete 10 collision-free jobs)";
+            else if (achievementNotification == 10) achievementText = "Messy Rebel - £2000\n(Get 12 fines)";
 
             main.getFont().getData().setScale(2f);
             main.getFont().draw(main.getBatch(), "ACHIEVEMENT UNLOCKED", Gdx.graphics.getWidth() / 2f - 200f, Gdx.graphics.getHeight() / 2f + 45f);

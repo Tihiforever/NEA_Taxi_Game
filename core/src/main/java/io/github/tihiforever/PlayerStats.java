@@ -7,14 +7,17 @@ public class PlayerStats {
     private int totalJobsCompleted;
     private float totalDistanceDriven;
     private int numAchivements = 0;
-    private boolean[] achievements = new boolean[10];
+    private boolean[] achievements = new boolean[11];
     private int nightJobsCompleted;
     private int cleanJobsCompleted;
+    private int totalfines;
 
     public void addMoney(float amount) {
         money += amount;
         if (amount > 0) totalMoney += amount;
     }
+
+    public void addfine() {totalfines += 1;}
 
     public void addJobCompleted(float patienceScore, float distance, int numCollsisons, float time, UpgradeManager upgradeManager) {
         totalReputation += patienceScore;
@@ -74,6 +77,11 @@ public class PlayerStats {
             numAchivements++;
             addMoney(800);
         }
+        if (totalfines >= 15 && !achievements[10]){
+            achievements[10] = true;
+            numAchivements++;
+            addMoney(2000);
+        }
     }
 
     public float getMoney() {return money;}
@@ -88,6 +96,7 @@ public class PlayerStats {
     public float getTotalDistanceDriven() {return totalDistanceDriven;}
     public float getTotalMoney() {return totalMoney;}
     public int getNumAchivements() {return numAchivements;}
+    public int getTotalfines() {return totalfines;}
 
     public void setNightJobsCompleted(int nightJobsCompleted) {this.nightJobsCompleted = nightJobsCompleted;}
     public int getCleanJobsCompleted() {return cleanJobsCompleted;}

@@ -27,6 +27,7 @@ public class Job {
     private float timeTaken;
     private int numBuildingCollisions;
     private int numNPCCollisions;
+    private int numFines;
     private float avrgSpeed;
     private float optimalRouteDeviation;
 
@@ -49,6 +50,7 @@ public class Job {
     private final float patienceLossTime = 0.75f;
     private final int patienceLossBuildingCollisions = 8;
     private final int patienceLossNPCCollisions = 4;
+    private final int patienceLossFine = 10;
     private final float baseFare = 10f;
 
     private final float farePerRoadCell = 2f;
@@ -59,6 +61,7 @@ public class Job {
     private final float timeBonus = 0.2f;
     private final float speedBonus = 0.1f;
     private float collisionPenalty = 0.1f;
+    private final float finePenalty = 0.15f;
     private final float routePenalty = 0.5f;
 
     public Job(Node pickup, Node dropoff, Graph graph, Pathfinder pathfinder, float fareMultiplier, UpgradeManager upgradeManager, PlayerStats playerStats){
@@ -104,6 +107,7 @@ public class Job {
         optimalRouteDeviation = 0f;
         bonus = 0f;
         finalPay = 0f;
+        numFines = playerStats.getTotalfines();
     }
 
     public void update(float delta, Taxi taxi, City city){
@@ -134,6 +138,8 @@ public class Job {
         timeTaken += delta;
 
         patience = Math.max(0f, patience - patienceLossTime * delta * patienceReduction);
+
+        if (numFines < playerStats.getTotalfines()) patience = Math.max(0f, patience - patienceLossFine * patienceReduction);
     }
 
     public void recordCollision(Boolean isNPC){
@@ -182,7 +188,15 @@ public class Job {
         if (upgradeManager.hasUpgrade(Upgrades.BRAKES2)) collisonReduction = 0.6f;
         else collisonReduction = 1f;
 
-        float bonusMultiplier = (patienceScore * patienceBonus) + (timeTaken * timeBonus) + (speedScore * speedBonus) - ((numBuildingCollisions + numNPCCollisions) * collisionPenalty * collisonReduction) - (optimalRouteDeviation * routePenalty);
+        float finesAchieved;
+        if (numFines < playerStats.getTotalfines()) finesAchieved = playerStats.getTotalfines() - numFines;
+        else finesAchieved = 0f;
+
+        float fineReduction;
+        if (upgradeManager.hasUpgrade(Upgrades.DISPATCH3)) fineReduction = 0.8f;
+        else fineReduction = 1f;
+
+        float bonusMultiplier = (patienceScore * patienceBonus) + (timeTaken * timeBonus) + (speedScore * speedBonus) - ((numBuildingCollisions + numNPCCollisions) * collisionPenalty * collisonReduction) - (optimalRouteDeviation * routePenalty) - (finesAchieved * finePenalty * fineReduction);
 
         bonus = basePay * bonusMultiplier;
 

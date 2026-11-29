@@ -26,6 +26,7 @@ public class UpgradeManager {
         if (upgrade == Upgrades.PASSENGERS3 && !bought[12]) return false;
 
         if (upgrade == Upgrades.DISPATCH2 && !bought[14]) return false;
+        if (upgrade == Upgrades.DISPATCH3 && !bought[15]) return false;
 
         stats.addMoney(-upgrade.price);
         bought[id] = true;

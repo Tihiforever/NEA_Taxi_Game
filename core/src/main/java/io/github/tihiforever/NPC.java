@@ -12,6 +12,7 @@ public class NPC extends Car {
     private Graph graph;
     private Pathfinder pathfinder;
     private PlayerStats playerStats;
+    private UpgradeManager upgradeManager;
     private Random random = new Random();
 
     private Node currentNode;
@@ -25,13 +26,14 @@ public class NPC extends Car {
     private float fineCooldown;
     private final float detectionRadius = 400f;
 
-    public NPC(Graph graph, Pathfinder pathfinder, Taxi taxi, PlayerStats playerStats) {
+    public NPC(Graph graph, Pathfinder pathfinder, Taxi taxi, PlayerStats playerStats, UpgradeManager upgradeManager) {
         super(0, 0);
 
         this.graph = graph;
         this.pathfinder = pathfinder;
         this.taxi = taxi;
         this.playerStats = playerStats;
+        this.upgradeManager = upgradeManager;
         speed = 300f;
 
         currentNode = graph.getNodes().get(random.nextInt(graph.getNodes().size()));
@@ -120,9 +122,15 @@ public class NPC extends Car {
 
             if (dx * dx + dy * dy <= detectionRadius * detectionRadius) {
                 int fine = (int)(taxi.getSpeed() - 800);
+                if (upgradeManager.hasUpgrade(Upgrades.DISPATCH3)) fine *= 0.8f;
+
                 playerStats.addMoney(-Math.min(fine, playerStats.getMoney()));
+                playerStats.addfine();
+
                 hasBeenSeen = true;
-                fineCooldown = 7f;
+
+                if (upgradeManager.hasUpgrade(Upgrades.DISPATCH3)) fineCooldown = 10f;
+                else fineCooldown = 7f;
             }
         }
     }

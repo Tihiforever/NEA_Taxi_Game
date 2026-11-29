@@ -1,7 +1,6 @@
 package io.github.tihiforever;
 
 public enum Upgrades {
-
     SPEED1(500),
     SPEED2(1000),
     SPEED3(2000),
@@ -22,7 +21,8 @@ public enum Upgrades {
     PASSENGERS3(2500),
 
     DISPATCH1(500),
-    DISPATCH2(1500);
+    DISPATCH2(1500),
+    DISPATCH3(2000);
 
     public final int price;
 
