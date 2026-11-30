@@ -22,7 +22,7 @@ public class MiniMap {
     }
 
 
-    public void draw(ShapeRenderer sr, Job job, ArrayList<Node> path, Graph graph, Pathfinder pathfinder, boolean visulisationEnabled, Node endNode, Node startNode) {
+    public void draw(ShapeRenderer sr, Job job, Job extraJob, ArrayList<Node> path, Graph graph, Pathfinder pathfinder, boolean visulisationEnabled, Node endNode, Node startNode) {
         Cell[][] cells = city.getGrid();
 
         size = Gdx.graphics.getHeight() / 3f;
@@ -90,6 +90,20 @@ public class MiniMap {
                 }
             }
 
+            if (extraJob != null) {
+                Node destination;
+
+                if (extraJob.isPickedUp()) destination = extraJob.getDropoff();
+                else destination = extraJob.getPickup();
+
+                int row = (int) (destination.getY() / city.getCellSize());
+                int col = (int) (destination.getX() / city.getCellSize());
+
+                if (row >= startRow && row < startRow + 30 && col >= startCol && col < startCol + 30) {
+                    sr.setColor(Color.PINK);
+                    sr.rect(startX + (col - startCol) * cellSize, startY + (row - startRow) * cellSize, cellSize, cellSize);
+                }
+            }
         } else {
             for (Edge edge : graph.getEdges()) {
                 Node a = edge.getStart();

@@ -165,6 +165,7 @@ public class GameScreen extends ScreenAdapter {
                 float taxiY = taxi.getY() + taxi.getHeight() / 2f;
 
                 for (Job job : jobManager.getJobs()) {
+                    if (job == jobManager.getActvJob() || job == jobManager.getExtraJob()) continue;
                     float dist = job.getPickupDistance(taxiX, taxiY);
 
                     if (dist < shrtDist) {
@@ -378,6 +379,13 @@ public class GameScreen extends ScreenAdapter {
                 main.getSr().circle(actvJob.getDropoff().getX(), actvJob.getDropoff().getY(), 15);
             }
         }
+        if (extraJob != null) {
+            if (!extraJob.isPickedUp()) {
+                main.getSr().circle(extraJob.getPickup().getX(), extraJob.getPickup().getY(), 15);
+            } else {
+                main.getSr().circle(extraJob.getDropoff().getX(), extraJob.getDropoff().getY(), 15);
+            }
+        }
 
         main.getSr().end();
     }
@@ -391,23 +399,17 @@ public class GameScreen extends ScreenAdapter {
         sr.setProjectionMatrix(hudCamera.combined);
         sr.begin(ShapeRenderer.ShapeType.Filled);
         sr.setColor(0, 0, 0, 0.7f);
-        if (jobManager.getActvJob() != null && showPlayerStats) {
-            sr.rect(15, Gdx.graphics.getHeight() - 220, 270, 205);
-        } else if (jobManager.getActvJob() == null && showPlayerStats) {
-            sr.rect(15, Gdx.graphics.getHeight() - 210, 270, 195);
-        } else {
-            int jobCount = 0;
-            if (jobManager.getActvJob() != null) jobCount++;
-            if (jobManager.getExtraJob() != null) jobCount++;
 
-            float hudHeight = 80 + jobCount * 65;
+        int jobCount = 0;
+        if (jobManager.getActvJob() != null) jobCount++;
+        if (jobManager.getExtraJob() != null) jobCount++;
 
-            if (showPlayerStats) hudHeight += 115;
+        float hudHeight = 80 + jobCount * 65;
+        if (showPlayerStats) hudHeight += 115;
 
-            sr.rect(15, Gdx.graphics.getHeight() - hudHeight - 15, 340, hudHeight);
-        }
+        sr.rect(15, Gdx.graphics.getHeight() - hudHeight - 15, 340, hudHeight);
 
-        if (showMiniMap) miniMap.draw(sr, jobManager.getActvJob(), currentPath, graph, pathfinder, visualisationEnabled, endNode, startNode);
+        if (showMiniMap) miniMap.draw(sr, jobManager.getActvJob(), jobManager.getExtraJob(), currentPath, graph, pathfinder, visualisationEnabled, endNode, startNode);
 
         float eventWidth = 270;
         float eventHeight = 100;

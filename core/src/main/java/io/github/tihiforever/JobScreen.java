@@ -28,6 +28,7 @@ public class JobScreen extends ScreenAdapter {
     private ArrayList<Job> displayJobs = new ArrayList<>();
     private ArrayList<Float> pickupDistances = new ArrayList<>();
     private Button activeJobButton;
+    private Button extraJobButton;
 
     private float buttonWidth = 900f;
     private float buttonHeight = 65f;
@@ -121,6 +122,7 @@ public class JobScreen extends ScreenAdapter {
         float buttonWidth = Math.min(900f, screenWidth - 40f);
 
         Job actvJob = jobManager.getActvJob();
+        Job extraJob = jobManager.getExtraJob();
 
         float sortY = screenHeight - 190f;
 
@@ -134,6 +136,18 @@ public class JobScreen extends ScreenAdapter {
 
             activeJobButton.update(mouseX, mouseY);
             activeJobButton.draw(main.getSr(), main.getBatch(), main.getFont());
+        }
+
+        if (extraJob != null) {
+            sortY = screenHeight - 285f;
+
+            extraJobButton.setX((screenWidth - buttonWidth) / 2f);
+            extraJobButton.setY(sortY + 65f + buttonHeight + spacing);
+            extraJobButton.setWidth(buttonWidth);
+            extraJobButton.setHeight(buttonHeight);
+
+            extraJobButton.update(mouseX, mouseY);
+            extraJobButton.draw(main.getSr(), main.getBatch(), main.getFont());
         }
 
         float sortWidth = (buttonWidth - spacing * 4f) / 5f;
@@ -229,6 +243,19 @@ public class JobScreen extends ScreenAdapter {
 
             main.getFont().draw(main.getBatch(), "ACTIVE JOB " + actvJob.getJobNum() + " - " + status, activeJobButton.getX() + 10f, activeJobButton.getY() + 58f);
             main.getFont().draw(main.getBatch(), "JOURNEY: " + String.format("%.0f", actvJob.getOptimalDist()) + "     PATIENCE: " + String.format("%.0f", actvJob.getPatience()) + "     FARE: £" + String.format("%.2f", actvJob.getBasePay()), activeJobButton.getX() + 10f, activeJobButton.getY() + 30f);
+
+            main.getFont().setColor(Color.WHITE);
+        }
+
+        if (extraJob != null) {
+            main.getFont().setColor(Color.BLACK);
+
+            String status = "PICKUP REQUIRED";
+
+            if (extraJob.isPickedUp()) status = "PASSENGER ONBOARD";
+
+            main.getFont().draw(main.getBatch(), "ACTIVE JOB " + extraJob.getJobNum() + " - " + status, extraJobButton.getX() + 10f, extraJobButton.getY() + 58f);
+            main.getFont().draw(main.getBatch(), "JOURNEY: " + String.format("%.0f", extraJob.getOptimalDist()) + "     PATIENCE: " + String.format("%.0f", extraJob.getPatience()) + "     FARE: £" + String.format("%.2f", extraJob.getBasePay()), extraJobButton.getX() + 10f, extraJobButton.getY() + 30f);
 
             main.getFont().setColor(Color.WHITE);
         }

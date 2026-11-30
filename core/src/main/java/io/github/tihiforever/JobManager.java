@@ -93,7 +93,7 @@ public class JobManager {
     }
 
     public boolean acceptJob(Job job) {
-        if (!jobs.contains(job)) return false;
+        if (!jobs.contains(job) || job == actvJob || job == extraJob) return false;
 
         if (actvJob == null) {
             actvJob = job;
