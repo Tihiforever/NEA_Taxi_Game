@@ -236,7 +236,7 @@ public class MiniMap {
         if (zone == tileTypes.RESIDENTIAL) return Color.GREEN;
         if (zone == tileTypes.COMMERCIAL) return Color.BLUE;
         if (zone == tileTypes.INDUSTRIAL) return Color.RED;
-        if (zone == tileTypes.ROAD) return Color.DARK_GRAY;
+        if (zone == tileTypes.ROAD || zone == tileTypes.DIRT_ROAD || zone == tileTypes.MOTORWAY) return Color.DARK_GRAY;
         return Color.BLACK;
     }
 }

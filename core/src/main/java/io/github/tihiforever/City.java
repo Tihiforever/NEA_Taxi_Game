@@ -128,6 +128,14 @@ public class City {
         return false;
     }
 
+    public tileTypes roadType(int row, int col) {
+        if (row < 0 || row >= newGrid.length || col < 0 || col >= newGrid[0].length) return null;
+        if (newGrid[row][col].getType() == tileTypes.ROAD) return tileTypes.ROAD;
+        if (newGrid[row][col].getType() == tileTypes.MOTORWAY) return tileTypes.MOTORWAY;
+        if (newGrid[row][col].getType() == tileTypes.DIRT_ROAD) return tileTypes.DIRT_ROAD;
+        return null;
+    }
+
     private void checkIfRoad(int i, int j){
         if (isInBoundsScaled(i + 1, j) && newGrid[i + 1][j].getId() != newGrid[i][j].getId()){
             newGrid[i][j].setType(tileTypes.ROAD);
@@ -142,6 +150,8 @@ public class City {
         if (zone == tileTypes.COMMERCIAL) return Color.BLUE;
         if (zone == tileTypes.INDUSTRIAL) return Color.RED;
         if (zone == tileTypes.ROAD) return Color.DARK_GRAY;
+        if (zone == tileTypes.DIRT_ROAD) return Color.TAN;
+        if (zone == tileTypes.MOTORWAY) return Color.LIGHT_GRAY;
         return Color.BLACK;
     }
     public boolean collidesWithBuilding(Polygon hitbox) {

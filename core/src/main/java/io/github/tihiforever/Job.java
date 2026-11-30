@@ -28,6 +28,7 @@ public class Job {
     private int numBuildingCollisions;
     private int numNPCCollisions;
     private int numFines;
+    private int previousFines;
     private float avrgSpeed;
     private float optimalRouteDeviation;
 
@@ -108,6 +109,7 @@ public class Job {
         bonus = 0f;
         finalPay = 0f;
         numFines = playerStats.getTotalfines();
+        previousFines = numFines;
     }
 
     public void update(float delta, Taxi taxi, City city){
@@ -139,7 +141,10 @@ public class Job {
 
         patience = Math.max(0f, patience - patienceLossTime * delta * patienceReduction);
 
-        if ((numFines < playerStats.getTotalfines()) && pickedUp) patience = Math.max(0f, patience - patienceLossFine * patienceReduction);
+        if ((previousFines < playerStats.getTotalfines()) && pickedUp) {
+            patience = Math.max(0f, patience - patienceLossFine * patienceReduction);
+            previousFines = playerStats.getTotalfines();
+        }
     }
 
     public void recordCollision(Boolean isNPC){

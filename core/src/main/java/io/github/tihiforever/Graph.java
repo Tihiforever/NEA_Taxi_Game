@@ -71,7 +71,23 @@ public class Graph {
 
                 if (end != null) {
                     float distance = c - col;
-                    edges.add(new Edge(node, end, distance));
+
+                    tileTypes roadType;
+                    if (distance <= 2) roadType = tileTypes.DIRT_ROAD;
+                    else if (distance <= 4) roadType = tileTypes.ROAD;
+                    else roadType = tileTypes.MOTORWAY;
+
+                    int roadCost = 2;
+                    if (roadType == tileTypes.DIRT_ROAD) roadCost = 4;
+                    if (roadType == tileTypes.MOTORWAY) roadCost = 1;
+
+                    for (int nc = col; nc < end.getCol(); nc++) {
+                        grid[row][nc].setType(roadType);
+                    }
+
+                    float weight = distance * roadCost;
+
+                    edges.add(new Edge(node, end, weight));
                     break;
                 }
             }
@@ -83,7 +99,23 @@ public class Graph {
 
                 if (end != null) {
                     float distance = r - row;
-                    edges.add(new Edge(node, end, distance));
+
+                    tileTypes roadType;
+                    if (distance <= 2) roadType = tileTypes.DIRT_ROAD;
+                    else if (distance <= 4) roadType = tileTypes.ROAD;
+                    else roadType = tileTypes.MOTORWAY;
+
+                    int roadCost = 2;
+                    if (roadType == tileTypes.DIRT_ROAD) roadCost = 4;
+                    if (roadType == tileTypes.MOTORWAY) roadCost = 1;
+
+                    for (int nr = row; nr < end.getRow(); nr++) {
+                        grid[nr][col].setType(roadType);
+                    }
+
+                    float weight = distance * roadCost;
+
+                    edges.add(new Edge(node, end, weight));
                     break;
                 }
             }

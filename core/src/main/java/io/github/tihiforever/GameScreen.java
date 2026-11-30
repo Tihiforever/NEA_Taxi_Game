@@ -77,13 +77,15 @@ public class GameScreen extends ScreenAdapter {
         jobManager = new JobManager(graph, pathfinder, upgradeManager, 5, playerStats, difficulty);
         randomEventManager = new RandomEventManager(graph);
         miniMap = new MiniMap(city, taxi, upgradeManager);
-        npcManager = new NPCManager(NPCgraph, NPCpathfinder, taxi, playerStats, upgradeManager, graph.getNodes().size() / 3);
+        npcManager = new NPCManager(NPCgraph, NPCpathfinder, taxi, playerStats, upgradeManager, city, graph.getNodes().size() / 3);
 
         startNode = graph.getClosestNode(taxi.getX(), taxi.getY());
         if (!graph.getNodes().isEmpty()) {
             endNode = graph.getNodes().get((int) (Math.random() * graph.getNodes().size()));
             pathfinder.startSearch(startNode, endNode);
         }
+
+        playerStats.addMoney(4000);
     }
 
     @Override
@@ -240,6 +242,7 @@ public class GameScreen extends ScreenAdapter {
         if (playerStats.getTotalfines() > previousFines) {
             achievementNotification = 11;
             achievementTimer = 3f;
+            previousFines = playerStats.getTotalfines();
         }
 
         Job actvJob = jobManager.getActvJob();

@@ -13,6 +13,7 @@ public class NPC extends Car {
     private Pathfinder pathfinder;
     private PlayerStats playerStats;
     private UpgradeManager upgradeManager;
+    private City city;
     private Random random = new Random();
 
     private Node currentNode;
@@ -26,11 +27,12 @@ public class NPC extends Car {
     private float fineCooldown;
     private final float detectionRadius = 400f;
 
-    public NPC(Graph graph, Pathfinder pathfinder, Taxi taxi, PlayerStats playerStats, UpgradeManager upgradeManager) {
+    public NPC(Graph graph, Pathfinder pathfinder, Taxi taxi, PlayerStats playerStats, UpgradeManager upgradeManager, City city) {
         super(0, 0);
 
         this.graph = graph;
         this.pathfinder = pathfinder;
+        this.city = city;
         this.taxi = taxi;
         this.playerStats = playerStats;
         this.upgradeManager = upgradeManager;
@@ -45,7 +47,7 @@ public class NPC extends Car {
         chooseDestination();
         updateHitbox();
 
-        isPoPo = random.nextFloat() < 0.08f;
+        isPoPo = random.nextFloat() < 0.05f;
         hasBeenSeen = false;
     }
 
@@ -121,7 +123,13 @@ public class NPC extends Car {
             float dy = (taxi.getY() + (taxi.getHeight() / 2f)) - (y + height / 2f);
 
             if (dx * dx + dy * dy <= detectionRadius * detectionRadius) {
-                int fine = (int)(taxi.getSpeed() - 800);
+                int speedLimit;
+                if (city.roadType(graph.getClosestNode(taxi.getX(), taxi.getY()).getRow(), graph.getClosestNode(taxi.getX(), taxi.getY()).getCol()) == tileTypes.ROAD) speedLimit = 1000;
+                if (city.roadType(graph.getClosestNode(taxi.getX(), taxi.getY()).getRow(), graph.getClosestNode(taxi.getX(), taxi.getY()).getCol()) == tileTypes.MOTORWAY) speedLimit = 1300;
+                if (city.roadType(graph.getClosestNode(taxi.getX(), taxi.getY()).getRow(), graph.getClosestNode(taxi.getX(), taxi.getY()).getCol()) == tileTypes.DIRT_ROAD) speedLimit = 700;
+                else speedLimit = 1000;
+
+                int fine = (int)(taxi.getSpeed() - speedLimit);
                 if (upgradeManager.hasUpgrade(Upgrades.DISPATCH3)) fine *= 0.8f;
 
                 playerStats.addMoney(-Math.min(fine, playerStats.getMoney()));
