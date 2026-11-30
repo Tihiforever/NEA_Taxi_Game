@@ -100,19 +100,16 @@ public class JobManager {
             return true;
         }
 
-        if (upgradeManager.hasUpgrade(Upgrades.PASSENGERS1) && extraJob == null && job != actvJob) {
-            extraJob = job;
-            return true;
-        }
+        if (!upgradeManager.hasUpgrade(Upgrades.PASSENGERS1) || extraJob != null) return false;
 
-        return false;
+        extraJob = job;
+        return true;
     }
 
     public boolean acceptJob(int index) {
         if (index < 0 || index >= jobs.size()) return false;
         return acceptJob(jobs.get(index));
     }
-
     public void update(float dt, Taxi taxi, City city, PlayerStats playerStats) {
         if (actvJob != null) {
             actvJob.update(dt, taxi, city);

@@ -156,7 +156,7 @@ public class GameScreen extends ScreenAdapter {
             inputHandeler.clearLastKeyPressed();
         }
         if (inputHandeler.getLastKeyPressed() == Input.Keys.F) {
-            if (jobManager.getActvJob() == null && !visualisationEnabled) {
+            if ((jobManager.getActvJob() == null || (upgradeManager.hasUpgrade(Upgrades.PASSENGERS1) && jobManager.getExtraJob() == null)) && !visualisationEnabled) {
                 Job nearestJob = null;
 
                 float shrtDist = Float.MAX_VALUE;
@@ -252,16 +252,26 @@ public class GameScreen extends ScreenAdapter {
         }
 
         Job actvJob = jobManager.getActvJob();
+        Job extraJob = jobManager.getExtraJob();
 
-        if (actvJob != null) {
-            taxi.pickup(graph, actvJob);
+        if (actvJob != null) taxi.pickup(graph, actvJob);
+        if (extraJob != null) taxi.pickup(graph, extraJob);
+
+        boolean bothPickedUp = extraJob == null || ((actvJob.isPickedUp() || actvJob.isDroppedOff()) && (extraJob.isPickedUp() || extraJob.isDroppedOff()));
+
+        if (actvJob != null && bothPickedUp) {
             taxi.dropoff(graph, actvJob, gameTime);
+            if (extraJob != null) taxi.dropoff(graph, extraJob, gameTime);
+        }
 
-            if(actvJob.isCompleted()){
-                playerStats.addMoney(actvJob.getFinalPay());
-                playerStats.addJobCompleted(actvJob.getPatience(), actvJob.getActDist(), actvJob.getNumBuildingCollisions(), gameTime, upgradeManager);
-                actvJob = jobManager.getExtraJob();
-            }
+        if (actvJob != null && actvJob.isCompleted()) {
+            playerStats.addMoney(actvJob.getFinalPay());
+            playerStats.addJobCompleted(actvJob.getPatience(), actvJob.getActDist(), actvJob.getNumBuildingCollisions(), gameTime, upgradeManager);
+        }
+
+        if (extraJob != null && extraJob.isCompleted()) {
+            playerStats.addMoney(extraJob.getFinalPay());
+            playerStats.addJobCompleted(extraJob.getPatience(), extraJob.getActDist(), extraJob.getNumBuildingCollisions(), gameTime, upgradeManager);
         }
 
         float taxiBounceSpeed;
@@ -272,9 +282,8 @@ public class GameScreen extends ScreenAdapter {
         if (city.collidesWithBuilding(taxi.getHitbox())) {
             taxi.resolveCollision(taxiBounceSpeed);
 
-            if (actvJob != null) {
-                actvJob.recordCollision(false);
-            }
+            if (actvJob != null) actvJob.recordCollision(false);
+            if (extraJob != null) extraJob.recordCollision(false);
         }
 
         jobManager.update(delta, taxi, city, playerStats);
@@ -325,16 +334,25 @@ public class GameScreen extends ScreenAdapter {
         randomEventManager.draw(main.getSr());
 
         Job actvJob = jobManager.getActvJob();
+        Job extraJob = jobManager.getExtraJob();
 
         if (visualisationEnabled) {
             currentPath = pathfinder.getCurrentPath();
             drawPathfindingVisualisation();
-        } else if (actvJob != null) {
-            if (actvJob.isPickedUp()) {
-                currentPath = pathfinder.findPath(startNode, actvJob.getDropoff());
+        }  else if (actvJob != null) {
+            Node objective;
+
+            if (extraJob != null && !actvJob.isPickedUp() && !extraJob.isPickedUp()) {
+                objective = actvJob.getPickup();
+            } else if (extraJob != null && !extraJob.isPickedUp()) {
+                objective = extraJob.getPickup();
+            } else if (actvJob.isPickedUp()) {
+                objective = actvJob.getDropoff();
             } else {
-                currentPath = pathfinder.findPath(startNode, actvJob.getPickup());
+                objective = actvJob.getPickup();
             }
+
+        currentPath = pathfinder.findPath(startNode, objective);
 
             main.getSr().setColor(Color.GREEN);
 
@@ -377,10 +395,16 @@ public class GameScreen extends ScreenAdapter {
             sr.rect(15, Gdx.graphics.getHeight() - 220, 270, 205);
         } else if (jobManager.getActvJob() == null && showPlayerStats) {
             sr.rect(15, Gdx.graphics.getHeight() - 210, 270, 195);
-        } else if (jobManager.getActvJob() != null){
-            sr.rect(15, Gdx.graphics.getHeight() - 115, 270, 100);
         } else {
-            sr.rect(15, Gdx.graphics.getHeight() - 95, 270, 80);
+            int jobCount = 0;
+            if (jobManager.getActvJob() != null) jobCount++;
+            if (jobManager.getExtraJob() != null) jobCount++;
+
+            float hudHeight = 80 + jobCount * 65;
+
+            if (showPlayerStats) hudHeight += 115;
+
+            sr.rect(15, Gdx.graphics.getHeight() - hudHeight - 15, 340, hudHeight);
         }
 
         if (showMiniMap) miniMap.draw(sr, jobManager.getActvJob(), currentPath, graph, pathfinder, visualisationEnabled, endNode, startNode);
@@ -470,20 +494,25 @@ public class GameScreen extends ScreenAdapter {
         if (taxi.getSpeed() == 0) info += " (Stopped)";
 
         Job job = jobManager.getActvJob();
+        Job extra = jobManager.getExtraJob();
 
-        if (job == null) info += "\nAvailable Jobs: " + jobManager.getJobs().size();
-        info += "\nObjective: ";
-
-        if (job != null ) {
-
-            if (job.isPickedUp()) info += "Deliver Customer";
-            else info += "Collect Passenger";
-
-
-            info += "\nFare: £" + String.format("%.2f", job.getBasePay());
-            info += "\nPatience: " + String.format("%.0f", job.getPatience());
+        if (job == null && extra == null) {
+            info += "\nAvailable Jobs: " + jobManager.getJobs().size();
+            info += "\nObjective: Find A Job";
         } else {
-            info += "Find A Job";
+            if (job != null) {
+                info += "\n\nACTIVE JOB #" + job.getJobNum();
+                info += "\nObjective: " + (job.isPickedUp() ? "Deliver Passenger" : "Collect Passenger");
+                info += "\nFare: £" + String.format("%.2f", job.getBasePay());
+                info += "   Patience: " + String.format("%.0f", job.getPatience());
+            }
+
+            if (extra != null) {
+                info += "\n\nEXTRA JOB #" + extra.getJobNum();
+                info += "\nObjective: " + (extra.isPickedUp() ? "Deliver Passenger" : "Collect Passenger");
+                info += "\nFare: £" + String.format("%.2f", extra.getBasePay());
+                info += "   Patience: " + String.format("%.0f", extra.getPatience());
+            }
         }
 
         if (showPlayerStats) {
