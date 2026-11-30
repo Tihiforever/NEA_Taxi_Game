@@ -45,7 +45,7 @@ public class NPC extends Car {
         chooseDestination();
         updateHitbox();
 
-        isPoPo = random.nextFloat() < 0.05f;
+        isPoPo = random.nextFloat() < 0.08f;
         hasBeenSeen = false;
     }
 
@@ -136,7 +136,7 @@ public class NPC extends Car {
     }
 
     public void draw(ShapeRenderer sr) {
-        if (isPoPo && hasBeenSeen) super.draw(sr, Color.BLUE);
+        if (isPoPo && (hasBeenSeen || upgradeManager.hasUpgrade(Upgrades.DISPATCH3))) super.draw(sr, Color.BLUE);
         else super.draw(sr, Color.FIREBRICK);
     }
 

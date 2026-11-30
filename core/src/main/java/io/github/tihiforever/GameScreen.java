@@ -53,6 +53,10 @@ public class GameScreen extends ScreenAdapter {
     private int achievementNotification = -1;
     private float achievementTimer = 0f;
 
+    private int previousFines = 0;
+    private float fineDeduction = 0;
+    private float previousMoney;
+
     private boolean degbugMode = false;
     private boolean showPlayerStats = false;
     private boolean showMiniMap = true;
@@ -74,7 +78,7 @@ public class GameScreen extends ScreenAdapter {
         playerStats = new PlayerStats();
         jobManager = new JobManager(graph, pathfinder, upgradeManager, 5, playerStats, difficulty);
         randomEventManager = new RandomEventManager(graph);
-        miniMap = new MiniMap(city, taxi);
+        miniMap = new MiniMap(city, taxi, upgradeManager);
         npcManager = new NPCManager(NPCgraph, NPCpathfinder, taxi, playerStats, upgradeManager, graph.getNodes().size() / 3);
 
         startNode = graph.getClosestNode(taxi.getX(), taxi.getY());
@@ -82,6 +86,10 @@ public class GameScreen extends ScreenAdapter {
             endNode = graph.getNodes().get((int) (Math.random() * graph.getNodes().size()));
             pathfinder.startSearch(startNode, endNode);
         }
+
+        previousMoney = playerStats.getMoney();
+
+        playerStats.addMoney(4000);
     }
 
     @Override
@@ -233,6 +241,15 @@ public class GameScreen extends ScreenAdapter {
 
         taxi.update();
         npcManager.update(delta);
+
+        previousMoney = playerStats.getMoney();
+
+        if (playerStats.getTotalfines() > previousFines) {
+            fineDeduction = previousMoney - playerStats.getMoney();
+            achievementNotification = 11;
+            achievementTimer = 3f;
+            previousFines = playerStats.getTotalfines();
+        }
 
         Job actvJob = jobManager.getActvJob();
 
@@ -412,6 +429,7 @@ public class GameScreen extends ScreenAdapter {
             else if (achievementNotification == 8) achievementText = "Busy Bee - £100\n(Complete 25 jobs)";
             else if (achievementNotification == 9) achievementText = "Clean Getaway - £800\n(Complete 10 collision-free jobs)";
             else if (achievementNotification == 10) achievementText = "Messy Rebel - £2000\n(Get 12 fines)";
+            else if (achievementNotification == 11) achievementText = "POLICE FINE: -£" + String.format("%.2f", fineDeduction);
 
             main.getFont().getData().setScale(2f);
             main.getFont().draw(main.getBatch(), "ACHIEVEMENT UNLOCKED", Gdx.graphics.getWidth() / 2f - 200f, Gdx.graphics.getHeight() / 2f + 45f);

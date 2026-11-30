@@ -9,14 +9,16 @@ import java.util.ArrayList;
 public class MiniMap {
     private final City city;
     private Taxi taxi;
+    private UpgradeManager upgradeManager;
 
     private float size;
     private float margin = 20f;
     private int visibleCells;
 
-    public MiniMap(City city, Taxi taxi){
+    public MiniMap(City city, Taxi taxi, UpgradeManager upgradeManager){
         this.city = city;
         this.taxi = taxi;
+        this.upgradeManager = upgradeManager;
     }
 
 
@@ -182,7 +184,7 @@ public class MiniMap {
         }
 
         for (NPC npc : NPCManager.getNpcs()) {
-            if (!npc.isPoPo() || !npc.hasBeenSeen()) continue;
+            if (!npc.isPoPo() && (!npc.hasBeenSeen() || !upgradeManager.hasUpgrade(Upgrades.DISPATCH3))) continue;
 
             int row = (int)((npc.getY() + npc.getHeight() / 2f) / city.getCellSize());
             int col = (int)((npc.getX() + npc.getWidth() / 2f) / city.getCellSize());

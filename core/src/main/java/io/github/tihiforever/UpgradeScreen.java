@@ -16,7 +16,7 @@ public class UpgradeScreen extends ScreenAdapter {
     private final InputHandeler inputHandeler = new InputHandeler();
 
     private final Upgrades[][] carUpgrades = {{Upgrades.SPEED1, Upgrades.SPEED2, Upgrades.SPEED3}, {Upgrades.HANDLING1, Upgrades.HANDLING2, Upgrades.HANDLING3}, {Upgrades.BRAKES1, Upgrades.BRAKES2}};
-    private final Upgrades[][] businessUpgrades = {{Upgrades.FARES1, Upgrades.FARES2, Upgrades.FARES3}, {Upgrades.PASSENGERS1, Upgrades.PASSENGERS2, Upgrades.PASSENGERS3}, {Upgrades.DISPATCH1, Upgrades.DISPATCH2}};
+    private final Upgrades[][] businessUpgrades = {{Upgrades.FARES1, Upgrades.FARES2, Upgrades.FARES3}, {Upgrades.PASSENGERS1, Upgrades.PASSENGERS2, Upgrades.PASSENGERS3}, {Upgrades.DISPATCH1, Upgrades.DISPATCH2, Upgrades.DISPATCH3}};
 
     private final String[] carNames = {"SPEED", "HANDLING", "BRAKES"};
     private final String[] businessNames = {"FARES", "PASSENGERS", "DISPATCH"};
