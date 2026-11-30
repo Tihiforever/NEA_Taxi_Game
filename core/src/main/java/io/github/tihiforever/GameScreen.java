@@ -429,10 +429,16 @@ public class GameScreen extends ScreenAdapter {
             else if (achievementNotification == 8) achievementText = "Busy Bee - £100\n(Complete 25 jobs)";
             else if (achievementNotification == 9) achievementText = "Clean Getaway - £800\n(Complete 10 collision-free jobs)";
             else if (achievementNotification == 10) achievementText = "Messy Rebel - £2000\n(Get 12 fines)";
-            else if (achievementNotification == 11) achievementText = "POLICE FINE: -£" + String.format("%.2f", fineDeduction);
 
-            main.getFont().getData().setScale(2f);
-            main.getFont().draw(main.getBatch(), "ACHIEVEMENT UNLOCKED", Gdx.graphics.getWidth() / 2f - 200f, Gdx.graphics.getHeight() / 2f + 45f);
+
+            if (achievementNotification == 11) {
+                main.getFont().getData().setScale(3.5f);
+                main.getFont().draw(main.getBatch(), "FINE ISSUED", Gdx.graphics.getWidth() / 2f - 150f, Gdx.graphics.getHeight() / 2f + 20f);
+            } else {
+                main.getFont().getData().setScale(2f);
+                main.getFont().draw(main.getBatch(), "ACHIEVEMENT UNLOCKED", Gdx.graphics.getWidth() / 2f - 200f, Gdx.graphics.getHeight() / 2f + 45f);
+            }
+
 
             main.getFont().getData().setScale(1.3f);
             main.getFont().draw(main.getBatch(), achievementText, Gdx.graphics.getWidth() / 2f - 200f, Gdx.graphics.getHeight() / 2f + 5f);

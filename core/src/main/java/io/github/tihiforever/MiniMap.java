@@ -184,7 +184,7 @@ public class MiniMap {
         }
 
         for (NPC npc : NPCManager.getNpcs()) {
-            if (!npc.isPoPo() && (!npc.hasBeenSeen() || !upgradeManager.hasUpgrade(Upgrades.DISPATCH3))) continue;
+            if (!npc.isPoPo() || (!npc.hasBeenSeen() && !upgradeManager.hasUpgrade(Upgrades.DISPATCH3))) continue;
 
             int row = (int)((npc.getY() + npc.getHeight() / 2f) / city.getCellSize());
             int col = (int)((npc.getX() + npc.getWidth() / 2f) / city.getCellSize());

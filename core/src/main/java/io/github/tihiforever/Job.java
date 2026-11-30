@@ -139,7 +139,7 @@ public class Job {
 
         patience = Math.max(0f, patience - patienceLossTime * delta * patienceReduction);
 
-        if (numFines < playerStats.getTotalfines()) patience = Math.max(0f, patience - patienceLossFine * patienceReduction);
+        if ((numFines < playerStats.getTotalfines()) && pickedUp) patience = Math.max(0f, patience - patienceLossFine * patienceReduction);
     }
 
     public void recordCollision(Boolean isNPC){
