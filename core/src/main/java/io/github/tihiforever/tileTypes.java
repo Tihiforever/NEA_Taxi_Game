@@ -5,5 +5,7 @@ public enum tileTypes {
     RESIDENTIAL,
     COMMERCIAL,
     INDUSTRIAL,
+    DIRT_ROAD,
+    MOTORWAY,
     ROAD
 }

@@ -124,7 +124,8 @@ public class City {
 
     public boolean isRoad(int row, int col) {
         if (row < 0 || row >= newGrid.length || col < 0 || col >= newGrid[0].length) return false;
-        return newGrid[row][col].getType() == tileTypes.ROAD;
+        if (newGrid[row][col].getType() == tileTypes.ROAD || newGrid[row][col].getType() == tileTypes.DIRT_ROAD || newGrid[row][col].getType() == tileTypes.MOTORWAY) return true;
+        return false;
     }
 
     private void checkIfRoad(int i, int j){

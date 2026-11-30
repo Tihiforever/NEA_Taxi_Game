@@ -167,6 +167,13 @@ public class Taxi extends Car{
             sr.rect(39f, 2f, 2f, 9f);
         }
 
+        if (upgrades.hasUpgrade(Upgrades.DISPATCH3)) {
+            sr.setColor(Color.BLUE);
+
+            sr.rect(1f, 8f, 2f, 64f);
+            sr.rect(width - 3f, 8f, 2f, 64f);
+        }
+
         sr.identity();
     }
 

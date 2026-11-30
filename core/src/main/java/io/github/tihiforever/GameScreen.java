@@ -54,8 +54,6 @@ public class GameScreen extends ScreenAdapter {
     private float achievementTimer = 0f;
 
     private int previousFines = 0;
-    private float fineDeduction = 0;
-    private float previousMoney;
 
     private boolean degbugMode = false;
     private boolean showPlayerStats = false;
@@ -86,10 +84,6 @@ public class GameScreen extends ScreenAdapter {
             endNode = graph.getNodes().get((int) (Math.random() * graph.getNodes().size()));
             pathfinder.startSearch(startNode, endNode);
         }
-
-        previousMoney = playerStats.getMoney();
-
-        playerStats.addMoney(4000);
     }
 
     @Override
@@ -243,13 +237,9 @@ public class GameScreen extends ScreenAdapter {
         taxi.update();
         npcManager.update(delta);
 
-        previousMoney = playerStats.getMoney();
-
         if (playerStats.getTotalfines() > previousFines) {
-            fineDeduction = previousMoney - playerStats.getMoney();
             achievementNotification = 11;
             achievementTimer = 3f;
-            previousFines = playerStats.getTotalfines();
         }
 
         Job actvJob = jobManager.getActvJob();
@@ -404,7 +394,7 @@ public class GameScreen extends ScreenAdapter {
         if (jobManager.getActvJob() != null) jobCount++;
         if (jobManager.getExtraJob() != null) jobCount++;
 
-        float hudHeight = 80 + jobCount * 65;
+        float hudHeight = 80 + jobCount * 53;
         if (showPlayerStats) hudHeight += 115;
 
         sr.rect(15, Gdx.graphics.getHeight() - hudHeight - 15, 340, hudHeight);

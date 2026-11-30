@@ -49,6 +49,7 @@ public class JobScreen extends ScreenAdapter {
         }
 
         activeJobButton = new Button(0, 0, 0, 0, "", Color.ORANGE, Color.GOLD);
+        extraJobButton = new Button(0, 0, 0, 0, "", Color.ORANGE, Color.GOLD);
 
         refreshJobs();
     }
@@ -119,7 +120,7 @@ public class JobScreen extends ScreenAdapter {
         float mouseX = inputHandeler.getMouseX();
         float mouseY = screenHeight - inputHandeler.getMouseY();
 
-        float buttonWidth = Math.min(900f, screenWidth - 40f);
+        buttonWidth = Math.min(buttonWidth, screenWidth - 40f);
 
         Job actvJob = jobManager.getActvJob();
         Job extraJob = jobManager.getExtraJob();
