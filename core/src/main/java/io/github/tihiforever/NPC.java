@@ -123,11 +123,10 @@ public class NPC extends Car {
             float dy = (taxi.getY() + (taxi.getHeight() / 2f)) - (y + height / 2f);
 
             if (dx * dx + dy * dy <= detectionRadius * detectionRadius) {
-                int speedLimit;
-                if (city.roadType(graph.getClosestNode(taxi.getX(), taxi.getY()).getRow(), graph.getClosestNode(taxi.getX(), taxi.getY()).getCol()) == tileTypes.ROAD) speedLimit = 1000;
-                if (city.roadType(graph.getClosestNode(taxi.getX(), taxi.getY()).getRow(), graph.getClosestNode(taxi.getX(), taxi.getY()).getCol()) == tileTypes.MOTORWAY) speedLimit = 1300;
-                if (city.roadType(graph.getClosestNode(taxi.getX(), taxi.getY()).getRow(), graph.getClosestNode(taxi.getX(), taxi.getY()).getCol()) == tileTypes.DIRT_ROAD) speedLimit = 700;
-                else speedLimit = 1000;
+
+                int speedLimit = 1000;
+                if (city.roadType(taxi.getCol(), taxi.getRow()) == tileTypes.MOTORWAY) speedLimit = 1600;
+                if (city.roadType(taxi.getCol(), taxi.getRow()) == tileTypes.DIRT_ROAD) speedLimit = 600;
 
                 int fine = (int)(taxi.getSpeed() - speedLimit);
                 if (upgradeManager.hasUpgrade(Upgrades.DISPATCH3)) fine *= 0.8f;

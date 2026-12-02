@@ -9,16 +9,22 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 
 public class Taxi extends Car{
     private final InputHandeler inputHandeler;
+    private City city;
 
-    public Taxi(float x, float y, InputHandeler inputHandeler) {
+    public Taxi(float x, float y, InputHandeler inputHandeler, City city) {
         super(x, y);
         rotation = 90f;
         this.inputHandeler = inputHandeler;
+        this.city = city;
     }
 
     public void update(){
         float dt = Gdx.graphics.getDeltaTime();
         savePreviousPosition();
+
+        if (city.roadType(getRow(), getCol()) == tileTypes.MOTORWAY) maxSpeed = 1800f;
+        if (city.roadType(getRow(), getCol()) == tileTypes.DIRT_ROAD) maxSpeed = 1000f;
+        else maxSpeed = 1400f;
 
         boolean forward = inputHandeler.isKeyPressed(Input.Keys.W) || inputHandeler.isKeyPressed(Input.Keys.UP);
         boolean backward = inputHandeler.isKeyPressed(Input.Keys.S) || inputHandeler.isKeyPressed(Input.Keys.DOWN);
@@ -194,4 +200,7 @@ public class Taxi extends Car{
             job.completedJob(time);
         }
     }
+
+    public int getRow() {return (int) x / city.getCellSize();}
+    public int getCol() {return (int) y / city.getCellSize();}
 }

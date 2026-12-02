@@ -91,7 +91,48 @@ public class City {
             }
         }
 
+        generateMotorways();
     }
+
+
+    private void generateMotorways() {
+        int minLength = 20;
+
+        for (int row = 0; row < newGrid.length; row++) {
+            int start = -1;
+
+            for (int col = 0; col <= newGrid[row].length; col++) {
+                if (col < newGrid[row].length && isRoad(row, col)) {
+                    if (start == -1) start = col;
+                } else {
+                    if (start != -1 && col - start >= minLength) {
+                        for (int j = start; j < col; j++) {
+                            newGrid[row][j].setType(tileTypes.MOTORWAY);
+                        }
+                    }
+                    start = -1;
+                }
+            }
+        }
+
+        for (int col = 0; col < newGrid[0].length; col++) {
+            int start = -1;
+
+            for (int row = 0; row <= newGrid.length; row++) {
+                if (row < newGrid.length && isRoad(row, col)) {
+                    if (start == -1) start = row;
+                } else {
+                    if (start != -1 && row - start >= minLength) {
+                        for (int i = start; i < row; i++) {
+                            newGrid[i][col].setType(tileTypes.MOTORWAY);
+                        }
+                    }
+                    start = -1;
+                }
+            }
+        }
+    }
+
 
     public void draw(ShapeRenderer sr) {
         for (int i = 0; i < newGrid.length; i++) {

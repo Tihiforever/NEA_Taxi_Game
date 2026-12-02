@@ -55,7 +55,7 @@ public class GameScreen extends ScreenAdapter {
 
     private int previousFines = 0;
 
-    private boolean degbugMode = false;
+    private boolean degbugMode = true;
     private boolean showPlayerStats = false;
     private boolean showMiniMap = true;
 
@@ -69,7 +69,7 @@ public class GameScreen extends ScreenAdapter {
         city = new City();
         graph = new Graph(city);
         NPCgraph = new Graph(city);
-        taxi = new Taxi(graph.getClosestNode(city.getWorldWidth() / 2f, city.getWorldHeight() / 2f).getX(),  graph.getClosestNode(city.getWorldWidth() / 2f, city.getWorldHeight() / 2f).getY(), inputHandeler);
+        taxi = new Taxi(graph.getClosestNode(city.getWorldWidth() / 2f, city.getWorldHeight() / 2f).getX(),  graph.getClosestNode(city.getWorldWidth() / 2f, city.getWorldHeight() / 2f).getY(), inputHandeler, city);
         pathfinder = new Pathfinder(graph);
         NPCpathfinder = new Pathfinder(NPCgraph);
         upgradeManager = new UpgradeManager();

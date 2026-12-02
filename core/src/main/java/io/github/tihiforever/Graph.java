@@ -72,21 +72,13 @@ public class Graph {
                 if (end != null) {
                     float distance = c - col;
 
-                    tileTypes roadType;
-                    if (distance <= 2) roadType = tileTypes.DIRT_ROAD;
-                    else if (distance <= 4) roadType = tileTypes.ROAD;
-                    else roadType = tileTypes.MOTORWAY;
-
-                    int roadCost = 2;
-                    if (roadType == tileTypes.DIRT_ROAD) roadCost = 4;
-                    if (roadType == tileTypes.MOTORWAY) roadCost = 1;
-
-                    for (int nc = col; nc < end.getCol(); nc++) {
-                        grid[row][nc].setType(roadType);
+                    float cost = 2f;
+                    for (int i = 0; i < col; i++) {
+                        if (grid[row][i].getType() == tileTypes.DIRT_ROAD) cost = 4f;
+                        if (grid[row][i].getType() == tileTypes.MOTORWAY) cost = 1f;
                     }
 
-                    float weight = distance * roadCost;
-
+                    float weight = distance * cost;
                     edges.add(new Edge(node, end, weight));
                     break;
                 }
@@ -100,21 +92,13 @@ public class Graph {
                 if (end != null) {
                     float distance = r - row;
 
-                    tileTypes roadType;
-                    if (distance <= 2) roadType = tileTypes.DIRT_ROAD;
-                    else if (distance <= 4) roadType = tileTypes.ROAD;
-                    else roadType = tileTypes.MOTORWAY;
-
-                    int roadCost = 2;
-                    if (roadType == tileTypes.DIRT_ROAD) roadCost = 4;
-                    if (roadType == tileTypes.MOTORWAY) roadCost = 1;
-
-                    for (int nr = row; nr < end.getRow(); nr++) {
-                        grid[nr][col].setType(roadType);
+                    float cost = 2f;
+                    for (int i = 0; i < row; i++) {
+                        if (grid[i][col].getType() == tileTypes.DIRT_ROAD) cost = 4f;
+                        if (grid[i][col].getType() == tileTypes.MOTORWAY) cost = 1f;
                     }
 
-                    float weight = distance * roadCost;
-
+                    float weight = distance * cost;
                     edges.add(new Edge(node, end, weight));
                     break;
                 }
