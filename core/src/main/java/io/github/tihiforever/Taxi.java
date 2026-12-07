@@ -23,7 +23,7 @@ public class Taxi extends Car{
         savePreviousPosition();
 
         if (city.roadType(getRow(), getCol()) == tileTypes.MOTORWAY) maxSpeed = 1800f;
-        if (city.roadType(getRow(), getCol()) == tileTypes.DIRT_ROAD) maxSpeed = 1000f;
+        else if (city.roadType(getRow(), getCol()) == tileTypes.DIRT_ROAD) maxSpeed = 1000f;
         else maxSpeed = 1400f;
 
         boolean forward = inputHandeler.isKeyPressed(Input.Keys.W) || inputHandeler.isKeyPressed(Input.Keys.UP);
