@@ -31,9 +31,9 @@ public class UpgradeManager {
         stats.addMoney(-upgrade.price);
         bought[id] = true;
 
-        if (upgrade == Upgrades.SPEED1) taxi.maxSpeed *= 1.10f;
+        if (upgrade == Upgrades.SPEED1) taxi.speedMultiplier *= 1.10f;
         if (upgrade == Upgrades.SPEED2) taxi.acceleration *= 1.15f;
-        if (upgrade == Upgrades.SPEED3) taxi.maxSpeed *= 1.15f;
+        if (upgrade == Upgrades.SPEED3) taxi.speedMultiplier *= 1.15f;
 
         if (upgrade == Upgrades.HANDLING1) taxi.handlingMultiplier *= 1.10f;
         if (upgrade == Upgrades.HANDLING2) taxi.turnSpeed *= 1.15f;

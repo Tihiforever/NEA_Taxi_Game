@@ -28,7 +28,7 @@ public class NPC extends Car {
     private final float detectionRadius = 400f;
 
     public NPC(Graph graph, Pathfinder pathfinder, Taxi taxi, PlayerStats playerStats, UpgradeManager upgradeManager, City city) {
-        super(0, 0);
+        super(0, 0, city);
 
         this.graph = graph;
         this.pathfinder = pathfinder;
@@ -76,6 +76,11 @@ public class NPC extends Car {
             return;
         }
 
+        tileTypes road = city.roadType(getRow(), getCol());
+
+        if (road == null) speed = 300f;
+        else speed = road.speedLimit * 0.3f;
+
         if (path.get(currentWaypoint).isBlocked()) {
             if (destinationNode.isBlocked()) {
                 chooseDestination();
@@ -118,15 +123,17 @@ public class NPC extends Car {
 
         updateHitbox();
 
-        if (isPoPo && fineCooldown <=0 && taxi.getSpeed() > 800) {
+        tileTypes taxiRoad = city.roadType(taxi.getRow(), taxi.getCol());
+
+        int speedLimit;
+        if (road == null) speedLimit = 1000;
+        else speedLimit = taxiRoad.speedLimit;
+
+        if (isPoPo && fineCooldown <=0 && taxi.getSpeed() > speedLimit) {
             float dx = (taxi.getX() + (taxi.getWidth() / 2f)) - (x + width / 2f);
             float dy = (taxi.getY() + (taxi.getHeight() / 2f)) - (y + height / 2f);
 
             if (dx * dx + dy * dy <= detectionRadius * detectionRadius) {
-
-                int speedLimit = 1000;
-                if (city.roadType(taxi.getCol(), taxi.getRow()) == tileTypes.MOTORWAY) speedLimit = 1600;
-                if (city.roadType(taxi.getCol(), taxi.getRow()) == tileTypes.DIRT_ROAD) speedLimit = 600;
 
                 int fine = (int)(taxi.getSpeed() - speedLimit);
                 if (upgradeManager.hasUpgrade(Upgrades.DISPATCH3)) fine *= 0.8f;

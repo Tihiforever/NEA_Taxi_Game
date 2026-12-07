@@ -94,6 +94,19 @@ public class City {
         generateMotorways();
     }
 
+    /*private void generateMotorways(){
+        int minLength = 20;
+
+        for (int row = 0; row < newGrid.length; row ++){
+            int[][] start;
+
+            for (int col = 0; col < newGrid.length; col++) {
+                start =
+                for (int i = 0; i <= minLength)
+            }
+        }
+    }*/
+
 
     private void generateMotorways() {
         int minLength = 20;

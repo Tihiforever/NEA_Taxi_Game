@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Polygon;
 
 public class Car {
+    protected City city;
 
     // standard stuff
     protected float x;
@@ -34,11 +35,12 @@ public class Car {
     protected float previousY;
     protected float previousRotation;
 
-    public Car(float x, float y) {
+    public Car(float x, float y, City city) {
         this.x = x;
         this.y = y;
         width = 46;
         height = 82;
+        this.city = city;
 
         hitbox = new Polygon(new float[] {8, 11, width - 8, 11, width - 8, height - 11, 8, height - 11});
         hitbox.setOrigin(width / 2f, height / 2f);
@@ -143,4 +145,7 @@ public class Car {
     public void setSpeed(float speed) {this.speed = speed;}
 
     public Polygon getHitbox() {return hitbox;}
+
+    public int getRow() {return (int) (y + (height / 2f)) / city.getCellSize();}
+    public int getCol() {return (int) (x + (width / 2f)) / city.getCellSize();}
 }
