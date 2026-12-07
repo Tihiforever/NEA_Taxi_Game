@@ -70,15 +70,11 @@ public class Graph {
                 Node end = getNodeAt(row, c);
 
                 if (end != null) {
-                    float distance = c - col;
-
-                    float cost = 2f;
-                    for (int i = 0; i < col; i++) {
-                        if (grid[row][i].getType() == tileTypes.DIRT_ROAD) cost = 4f;
-                        if (grid[row][i].getType() == tileTypes.MOTORWAY) cost = 1f;
+                    float weight = 0;
+                    for (int i = col; i < c; i++){
+                        weight += grid[row][i].getType().cost;
                     }
 
-                    float weight = distance * cost;
                     edges.add(new Edge(node, end, weight));
                     break;
                 }
@@ -90,15 +86,10 @@ public class Graph {
                 Node end = getNodeAt(r, col);
 
                 if (end != null) {
-                    float distance = r - row;
-
-                    float cost = 2f;
-                    for (int i = 0; i < row; i++) {
-                        if (grid[i][col].getType() == tileTypes.DIRT_ROAD) cost = 4f;
-                        if (grid[i][col].getType() == tileTypes.MOTORWAY) cost = 1f;
+                    float weight = 0;
+                    for (int i = row; i < r; i++){
+                        weight += grid[i][col].getType().cost;
                     }
-
-                    float weight = distance * cost;
                     edges.add(new Edge(node, end, weight));
                     break;
                 }

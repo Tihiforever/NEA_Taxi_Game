@@ -1,28 +1,28 @@
 package io.github.tihiforever;
 
 public enum Upgrades {
-    SPEED1(500),
-    SPEED2(1000),
-    SPEED3(2000),
+    SPEED1(750),
+    SPEED2(1500),
+    SPEED3(3000),
 
-    HANDLING1(450),
-    HANDLING2(900),
-    HANDLING3(1800),
+    HANDLING1(675),
+    HANDLING2(1350),
+    HANDLING3(2700),
 
-    BRAKES1(400),
-    BRAKES2(1200),
+    BRAKES1(600),
+    BRAKES2(1800),
 
-    FARES1(750),
-    FARES2(1500),
-    FARES3(3000),
+    FARES1(1125),
+    FARES2(2250),
+    FARES3(4500),
 
-    PASSENGERS1(1200),
-    PASSENGERS2(1200),
-    PASSENGERS3(2500),
+    PASSENGERS1(1800),
+    PASSENGERS2(1800),
+    PASSENGERS3(3750),
 
-    DISPATCH1(500),
-    DISPATCH2(1500),
-    DISPATCH3(2000);
+    DISPATCH1(750),
+    DISPATCH2(2250),
+    DISPATCH3(3000);
 
     public final int price;
 
