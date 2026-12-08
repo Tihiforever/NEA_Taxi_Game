@@ -92,60 +92,48 @@ public class City {
         }
 
         generateMotorways();
+        generateDirt();
     }
 
-    /*private void generateMotorways(){
+    private void generateMotorways(){
         int minLength = 20;
 
-        for (int row = 0; row < newGrid.length; row ++){
-            int[][] start;
+        for (int i = 0; i < newGrid.length; i++){
+            for (int j = 0; j < newGrid[i].length; j++){
+                if (!isRoad(i, j)) continue;
 
-            for (int col = 0; col < newGrid.length; col++) {
-                start =
-                for (int i = 0; i <= minLength)
-            }
-        }
-    }*/
+                int width = 0;
+                int height = 0;
 
+                while (isRoad(i, j + width)) width++;
+                while (isRoad(i + height, j)) height++;
 
-    private void generateMotorways() {
-        int minLength = 20;
-
-        for (int row = 0; row < newGrid.length; row++) {
-            int start = -1;
-
-            for (int col = 0; col <= newGrid[row].length; col++) {
-                if (col < newGrid[row].length && isRoad(row, col)) {
-                    if (start == -1) start = col;
-                } else {
-                    if (start != -1 && col - start >= minLength) {
-                        for (int j = start; j < col; j++) {
-                            newGrid[row][j].setType(tileTypes.MOTORWAY);
-                        }
-                    }
-                    start = -1;
-                }
-            }
-        }
-
-        for (int col = 0; col < newGrid[0].length; col++) {
-            int start = -1;
-
-            for (int row = 0; row <= newGrid.length; row++) {
-                if (row < newGrid.length && isRoad(row, col)) {
-                    if (start == -1) start = row;
-                } else {
-                    if (start != -1 && row - start >= minLength) {
-                        for (int i = start; i < row; i++) {
-                            newGrid[i][col].setType(tileTypes.MOTORWAY);
-                        }
-                    }
-                    start = -1;
-                }
+                if (width >= minLength) for (int x = 0; x < width; x++) newGrid[i][j + x].setType(tileTypes.MOTORWAY);
+                if (height >= minLength) for (int y = 0; y < height; y++) newGrid[i + y][j].setType(tileTypes.MOTORWAY);
             }
         }
     }
 
+    private void generateDirt(){
+        int minLength = 2;
+        int maxLength = 4;
+
+        for (int i = 0; i < newGrid.length; i++){
+            for (int j = 0; j < newGrid[i].length; j++){
+                if (roadType(i, j) != tileTypes.ROAD) continue;
+
+                int width = 0;
+                int height = 0;
+
+                while (roadType(i, j + width) == tileTypes.ROAD) width++;
+                while (roadType(i + height, j) == tileTypes.ROAD) height++;
+
+                if (!isRoad(i, j - 1) && !isRoad(i, j + width) && width >= minLength && width <= maxLength) for (int x = 0; x < width; x++) newGrid[i][j + x].setType(tileTypes.DIRT_ROAD);
+
+                if (!isRoad(i - 1, j) && !isRoad(i + height, j) && height >= minLength && height <= maxLength) for (int y = 0; y < height; y++) newGrid[i + y][j].setType(tileTypes.DIRT_ROAD);
+            }
+        }
+    }
 
     public void draw(ShapeRenderer sr) {
         for (int i = 0; i < newGrid.length; i++) {
