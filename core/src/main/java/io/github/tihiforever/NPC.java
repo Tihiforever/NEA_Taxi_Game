@@ -94,8 +94,16 @@ public class NPC extends Car {
 
         Node target = path.get(currentWaypoint);
 
-        float tx = target.getX() - x;
-        float ty = target.getY() - y;
+        int offsetX;
+        if (previousX < x) offsetX = -20;
+        else offsetX = 80;
+
+        int offsetY;
+        if (previousY > y) offsetY = 20;
+        else offsetY = 80;
+
+        float tx = target.getX() - x - offsetX;
+        float ty = target.getY() - y - offsetY;
 
         float distance = (float)Math.sqrt(tx * tx + ty * ty);
 

@@ -25,6 +25,7 @@ public class GameScreen extends ScreenAdapter {
     private NPCManager npcManager;
     private UpgradeManager upgradeManager;
     private Pathfinder NPCpathfinder;
+    private ArrayList<NPC> npcs;
 
     private OrthographicCamera camera;
     private OrthographicCamera hudCamera;
@@ -78,14 +79,14 @@ public class GameScreen extends ScreenAdapter {
         randomEventManager = new RandomEventManager(graph);
         miniMap = new MiniMap(city, taxi, upgradeManager);
         npcManager = new NPCManager(NPCgraph, NPCpathfinder, taxi, playerStats, upgradeManager, city, graph.getNodes().size() / 3);
-
+        npcs = npcManager.getNpcs();
         startNode = graph.getClosestNode(taxi.getX(), taxi.getY());
         if (!graph.getNodes().isEmpty()) {
             endNode = graph.getNodes().get((int) (Math.random() * graph.getNodes().size()));
             pathfinder.startSearch(startNode, endNode);
         }
 
-        playerStats.addMoney(4000);
+        playerStats.addMoney(40000);
     }
 
     @Override
@@ -238,6 +239,15 @@ public class GameScreen extends ScreenAdapter {
 
         taxi.update();
         npcManager.update(delta);
+
+        for (NPC npcMain : npcs){
+            for (NPC npc : npcs){
+                if (npcMain.getX() - npc.getX() <= 30) {
+                    float speed = npcMain.getSpeed();
+                    npcMain.setSpeed(speed *= 0.9f);
+                }
+            }
+        }
 
         if (playerStats.getTotalfines() > previousFines) {
             achievementNotification = 11;
