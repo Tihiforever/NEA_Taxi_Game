@@ -56,7 +56,7 @@ public class GameScreen extends ScreenAdapter {
 
     private int previousFines = 0;
 
-    private boolean degbugMode = true;
+    private boolean degbugMode = false;
     private boolean showPlayerStats = false;
     private boolean showMiniMap = true;
 
@@ -85,8 +85,6 @@ public class GameScreen extends ScreenAdapter {
             endNode = graph.getNodes().get((int) (Math.random() * graph.getNodes().size()));
             pathfinder.startSearch(startNode, endNode);
         }
-
-        playerStats.addMoney(40000);
     }
 
     @Override
