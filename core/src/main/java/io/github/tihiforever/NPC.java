@@ -3,6 +3,7 @@ package io.github.tihiforever;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -119,6 +120,9 @@ public class NPC extends Car {
         float dx = tx - x;
         float dy = ty - y;
 
+        float gap = carInFront(dx, dy);
+        speed *= MathUtils.clamp((gap - 100) / 100, 0, 1);
+
         float distance = (float) Math.sqrt(dx * dx + dy * dy);
 
         if (currentWaypoint == 0 || distance <= speed * dt) {
@@ -167,6 +171,29 @@ public class NPC extends Car {
     public void draw(ShapeRenderer sr) {
         if (isPoPo && (hasBeenSeen || upgradeManager.hasUpgrade(Upgrades.DISPATCH3))) super.draw(sr, Color.BLUE);
         else super.draw(sr, Color.FIREBRICK);
+    }
+
+    private float carInFront(float dx, float dy){
+        Cell curr = city.getGrid()[getRow()][getCol()];
+        float closest = 200f;
+
+        for (NPC other : curr.getOccupants()){
+            if (other == this) continue;
+
+            if (dy != 0 && Math.abs(other.getY() - y) > 40) continue;
+            if (dx != 0 && Math.abs(other.getX() - x) > 40) continue;
+
+            if(dx > 0 && other.getX() <= x) continue;
+            if(dx < 0 && other.getX() >= x) continue;
+            if(dy > 0 && other.getY() <= y) continue;
+            if(dy < 0 && other.getY() >= y) continue;
+
+            float dist = Vector2.dst(x, y, other.getX(), other.getY());
+
+            if (dist < closest) closest = dist;
+        }
+
+        return closest;
     }
 
     public boolean isPoPo() {return isPoPo;}

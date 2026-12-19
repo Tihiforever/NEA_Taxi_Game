@@ -1,5 +1,7 @@
 package io.github.tihiforever;
 
+import java.util.ArrayList;
+
 public class Cell {
 
     // grid position
@@ -9,6 +11,8 @@ public class Cell {
     // tile type and connected roadnetwork id
     private tileTypes type;
     public int id;
+
+    private ArrayList<NPC> occupants = new ArrayList<>();
 
     public Cell(int i, int j) {
         this.type = tileTypes.NONE;
@@ -28,4 +32,6 @@ public class Cell {
 
     public int getId() {return id;}
     public void setId(int id) {this.id = id;}
+
+    public ArrayList<NPC> getOccupants() {return occupants;}
 }
