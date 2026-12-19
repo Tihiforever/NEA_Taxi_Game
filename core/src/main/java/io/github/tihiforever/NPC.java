@@ -21,6 +21,7 @@ public class NPC extends Car {
 
     private ArrayList<Node> path;
     private int currentWaypoint;
+    private final float laneOffset = 50f;
 
     private boolean isPoPo;
     private boolean hasBeenSeen;
@@ -94,40 +95,46 @@ public class NPC extends Car {
 
         Node target = path.get(currentWaypoint);
 
-        int offsetX;
-        if (previousX < x) offsetX = -20;
-        else offsetX = 80;
+        float tx = target.getX() - width / 2f;
+        float ty = target.getY() - height / 2f;
 
-        int offsetY;
-        if (previousY > y) offsetY = 20;
-        else offsetY = 80;
+        if (currentWaypoint > 0) {
+            Node previous = path.get(currentWaypoint - 1);
 
-        float tx = target.getX() - x - offsetX;
-        float ty = target.getY() - y - offsetY;
+            if (target.getY() > previous.getY()) tx -= laneOffset;
+            if (target.getY() < previous.getY()) tx += laneOffset;
+            if (target.getX() > previous.getX()) ty += laneOffset;
+            if (target.getX() < previous.getX()) ty -= laneOffset;
+        }
 
-        float distance = (float)Math.sqrt(tx * tx + ty * ty);
+        if (currentWaypoint < path.size() - 1) {
+            Node next = path.get(currentWaypoint + 1);
 
-        if (distance <= 5) {
+            if (next.getY() > target.getY()) tx = target.getX() - width / 2f - laneOffset;
+            if (next.getY() < target.getY()) tx = target.getX() - width / 2f + laneOffset;
+            if (next.getX() > target.getX()) ty = target.getY() - height / 2f + laneOffset;
+            if (next.getX() < target.getX()) ty = target.getY() - height / 2f - laneOffset;
+        }
+
+        float dx = tx - x;
+        float dy = ty - y;
+
+        float distance = (float) Math.sqrt(dx * dx + dy * dy);
+
+        if (currentWaypoint == 0 || distance <= speed * dt) {
+            x = tx;
+            y = ty;
+
             currentNode = target;
             currentWaypoint++;
 
-            if (currentWaypoint >= path.size()) {
-                currentNode = destinationNode;
-                x = currentNode.getX();
-                y = currentNode.getY();
-                chooseDestination();
-                return;
-            }
+            if (currentWaypoint >= path.size()) chooseDestination();
+        } else {
+            rotation = MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees;
 
-            target = path.get(currentWaypoint);
-            tx = target.getX() - x;
-            ty = target.getY() - y;
+            x += dx / distance * speed * dt;
+            y += dy / distance * speed * dt;
         }
-
-        rotation = MathUtils.atan2(ty, tx) * MathUtils.radiansToDegrees;
-
-        x += MathUtils.cosDeg(rotation) * speed * dt;
-        y += MathUtils.sinDeg(rotation) * speed * dt;
 
         updateHitbox();
 
@@ -138,10 +145,10 @@ public class NPC extends Car {
         else speedLimit = taxiRoad.speedLimit;
 
         if (isPoPo && fineCooldown <=0 && taxi.getSpeed() > speedLimit) {
-            float dx = (taxi.getX() + (taxi.getWidth() / 2f)) - (x + width / 2f);
-            float dy = (taxi.getY() + (taxi.getHeight() / 2f)) - (y + height / 2f);
+            float dpx = (taxi.getX() + (taxi.getWidth() / 2f)) - (x + width / 2f);
+            float dpy = (taxi.getY() + (taxi.getHeight() / 2f)) - (y + height / 2f);
 
-            if (dx * dx + dy * dy <= detectionRadius * detectionRadius) {
+            if (dpx * dpx + dpy * dpy <= detectionRadius * detectionRadius) {
 
                 int fine = (int)(taxi.getSpeed() - speedLimit);
                 if (upgradeManager.hasUpgrade(Upgrades.DISPATCH3)) fine *= 0.8f;
