@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
 
 import java.nio.file.Path;
 import java.util.Random;
@@ -292,15 +293,19 @@ public class GameScreen extends ScreenAdapter {
             if (Math.abs(taxi.getX() - npc.getX()) > 100) continue;
             if (Math.abs(taxi.getY() - npc.getY()) > 100) continue;
 
-            if (taxi.collidesWith(taxi)) {
-                if (taxi.collisionTimer <= 0) {
-                    taxi.resolveCollision(taxiBounceSpeed);
+            if (taxi.collidesWith(npc) && taxi.getCollisionTimer() <= 0 && npc.getCollisionTimer() <= 0) {
+                float dx = npc.getX() - taxi.getY();
+                float dy = npc.getY() - taxi.getY();
 
-                    if (actvJob != null) actvJob.recordCollision(true);
-                    if (extraJob != null) extraJob.recordCollision(true);
-                }
+                npc.setRotation(MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees);
+                npc.resolveCollision(Math.max(400f, Math.abs(taxi.getSpeed())));
 
-                if (npc.getCollisionTimer() <= 0) npc.resolveCollision(-npc.getSpeed() * 0.5f);
+                taxi.resolveCollision(taxiBounceSpeed);
+
+                if (actvJob != null) actvJob.recordCollision(true);
+                if (extraJob != null) extraJob.recordCollision(true);
+
+                break;
             }
         }
 
