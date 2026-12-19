@@ -288,6 +288,22 @@ public class GameScreen extends ScreenAdapter {
             if (extraJob != null) extraJob.recordCollision(false);
         }
 
+        for (NPC npc : npcs) {
+            if (Math.abs(taxi.getX() - npc.getX()) > 100) continue;
+            if (Math.abs(taxi.getY() - npc.getY()) > 100) continue;
+
+            if (taxi.collidesWith(taxi)) {
+                if (taxi.collisionTimer <= 0) {
+                    taxi.resolveCollision(taxiBounceSpeed);
+
+                    if (actvJob != null) actvJob.recordCollision(true);
+                    if (extraJob != null) extraJob.recordCollision(true);
+                }
+
+                if (npc.getCollisionTimer() <= 0) npc.resolveCollision(-npc.getSpeed() * 0.5f);
+            }
+        }
+
         jobManager.update(delta, taxi, city, playerStats);
         randomEventManager.update(delta, graph.getClosestNode(taxi.getX(), taxi.getY()));
 

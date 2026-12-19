@@ -180,8 +180,8 @@ public class NPC extends Car {
         for (NPC other : curr.getOccupants()){
             if (other == this) continue;
 
-            if (dy != 0 && Math.abs(other.getY() - y) > 40) continue;
-            if (dx != 0 && Math.abs(other.getX() - x) > 40) continue;
+            if (dx != 0 && Math.abs(other.getY() - y) > 40) continue;
+            if (dy != 0 && Math.abs(other.getX() - x) > 40) continue;
 
             if(dx > 0 && other.getX() <= x) continue;
             if(dx < 0 && other.getX() >= x) continue;
