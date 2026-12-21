@@ -1,6 +1,7 @@
 package io.github.tihiforever;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Polygon;
 
@@ -135,9 +136,14 @@ public class City {
         }
     }
 
-    public void draw(ShapeRenderer sr) {
-        for (int i = 0; i < newGrid.length; i++) {
-            for (int j = 0; j < newGrid[i].length; j++) {
+    public void draw(ShapeRenderer sr, OrthographicCamera camera) {
+        int row = (int) (camera.position.y / cellSize);
+        int col = (int) (camera.position.x / cellSize);
+
+        int radius = 8;
+
+        for (int i = Math.max(0, row - radius); i <= Math.min(newGrid.length - 1, row + radius); i++) {
+            for (int j = Math.max(0, col - radius); j <= Math.min(newGrid[i].length - 1, col + radius); j++) {
                 sr.setColor(getColor(newGrid[i][j].getType()));
                 sr.rect(j * cellSize, i * cellSize, cellSize, cellSize);
             }

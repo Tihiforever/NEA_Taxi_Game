@@ -29,6 +29,8 @@ public class NPC extends Car {
     private float fineCooldown;
     private final float detectionRadius = 400f;
 
+    private float stuckTimer = 0;
+
     public NPC(Graph graph, Pathfinder pathfinder, Taxi taxi, PlayerStats playerStats, UpgradeManager upgradeManager, City city) {
         super(0, 0, city);
 
@@ -122,6 +124,23 @@ public class NPC extends Car {
 
         float gap = carInFront(dx, dy);
         speed *= MathUtils.clamp((gap - 100) / 100, 0, 1);
+
+        if (speed < 5) stuckTimer += dt;
+        else stuckTimer = 0;
+
+        if (stuckTimer >= 1) {
+            do {
+                currentNode = graph.getNodes().get(random.nextInt(graph.getNodes().size()));
+            } while (currentNode.isBlocked());
+
+            x = currentNode.getX();
+            y = currentNode.getY();
+
+            stuckTimer = 0;
+            chooseDestination();
+            updateHitbox();
+            return;
+        }
 
         float distance = (float) Math.sqrt(dx * dx + dy * dy);
 

@@ -1,6 +1,8 @@
 
 package io.github.tihiforever;
 
+import com.badlogic.gdx.math.Vector2;
+
 import java.util.ArrayList;
 
 public class Pathfinder {
@@ -15,12 +17,12 @@ public class Pathfinder {
 
     private boolean searchFinished;
     private boolean pathFound;
-    private boolean aStar;
+    private static boolean aStar = true;
+    private static boolean unweighted = false;
 
 
     public Pathfinder(Graph graph) {
         this.graph = graph;
-        aStar = true;
     }
 
     public ArrayList<Node> findPath(Node start, Node end) {
@@ -72,7 +74,13 @@ public class Pathfinder {
             for (Node neighbour : graph.getNeighbours(current)) {
                 if (neighbour.isClosed()) continue;
 
-                float distance = graph.getDistance(current, neighbour);
+                float distance;
+
+                if (unweighted) distance = Vector2.dst(current.getCol(), current.getRow(), neighbour.getCol(), neighbour.getRow());
+                else {
+                    distance = graph.getDistance(current, neighbour);
+                }
+
                 float tempG = current.getgCost() + distance;
 
                 if (tempG < neighbour.getgCost()) {
@@ -185,7 +193,12 @@ public class Pathfinder {
         for (Node neighbour : graph.getNeighbours(current)) {
             if (neighbour.isClosed()) continue;
 
-            float distance = graph.getDistance(current, neighbour);
+            float distance;
+
+            if (unweighted) distance = Vector2.dst(current.getCol(), current.getRow(), neighbour.getCol(), neighbour.getRow());
+            else {
+                distance = graph.getDistance(current, neighbour);
+            }
 
             if (distance == Float.MAX_VALUE) continue;
 
@@ -224,4 +237,6 @@ public class Pathfinder {
     public Node getCurrentNode() {return currentNode;}
     public void setAStar(boolean aStar) {this.aStar = aStar;}
     public boolean getaStar() {return aStar;}
+    public void toggleWeights() {unweighted = !unweighted;}
+    public boolean isUnweighted() {return unweighted;}
 }

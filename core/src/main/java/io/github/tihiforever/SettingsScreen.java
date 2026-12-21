@@ -12,13 +12,14 @@ public class SettingsScreen extends ScreenAdapter {
     private final InputHandeler inputHandeler;
     private Pathfinder pathfinder;
 
-    private Button easyButton, normalButton, hardButton, smallResButton, medResButton, bigResButton, AStarButton, dijkstrasButton;
+    private Button easyButton, normalButton, hardButton, smallResButton, medResButton, bigResButton, AStarButton, dijkstrasButton, weightedButton;
 
     private float buttonWidth = 180f;
     private float buttonHeight = 45f;
     private float spacing = 45f;
 
     private String pathfinderText;
+    private String difficultyText;
 
     public SettingsScreen(ScreenManager screenManager, Main main, Pathfinder pathfinder) {
         this.screenManager = screenManager;
@@ -36,6 +37,7 @@ public class SettingsScreen extends ScreenAdapter {
         bigResButton = new Button(0, 0, buttonWidth, buttonHeight, "1820 x 980", Color.DARK_GRAY, Color.LIGHT_GRAY);
         AStarButton = new Button(0, 0, buttonWidth, buttonHeight, "A STAR", Color.DARK_GRAY, Color.LIGHT_GRAY);
         dijkstrasButton = new Button(0, 0, buttonWidth, buttonHeight, "DIJKSTRAS", Color.DARK_GRAY, Color.LIGHT_GRAY);
+        weightedButton = new Button(0, 0, buttonWidth, buttonHeight, "WEIGHTED GRAPH", Color.DARK_GRAY, Color.LIGHT_GRAY);
     }
 
     @Override
@@ -44,7 +46,18 @@ public class SettingsScreen extends ScreenAdapter {
             pathfinderText = "Null";
         } else {
             if (pathfinder.getaStar()) pathfinderText = "A*";
-            else pathfinderText = "Dijkstra\'s";
+            if (!pathfinder.getaStar()) pathfinderText = "Dijkstra\'s";
+
+            if (pathfinder.isUnweighted()) pathfinderText += " (U)";
+            if (!pathfinder.isUnweighted()) pathfinderText += " (W)";
+        }
+
+        if (screenManager.getGameScreen() == null) {
+            difficultyText = "Null";
+        } else {
+            if (screenManager.getGameScreen().getDifficulty() == Difficulty.EASY) difficultyText = "EASY";
+            if (screenManager.getGameScreen().getDifficulty() == Difficulty.NORMAL) difficultyText = "NORMAL";
+            if (screenManager.getGameScreen().getDifficulty() == Difficulty.HARD) difficultyText = "HARD";
         }
 
         float screenWidth = Gdx.graphics.getWidth();
@@ -79,6 +92,9 @@ public class SettingsScreen extends ScreenAdapter {
         dijkstrasButton.setX(settingsStartX + columnWidth + columnWidth + columnWidth / 2f - buttonWidth / 2f);
         dijkstrasButton.setY((screenHeight / 2f) + (spacing * 1.5f) - (spacing + buttonHeight));
 
+        weightedButton.setX(settingsStartX + columnWidth + columnWidth + columnWidth / 2f - buttonWidth / 2f);
+        weightedButton.setY((screenHeight / 2f) + (spacing * 1.5f) - 2 * (spacing + buttonHeight));
+
         // Clear the screen
         Gdx.gl.glClearColor(0.25f, 0.25f, 0.15f, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
@@ -94,6 +110,7 @@ public class SettingsScreen extends ScreenAdapter {
         bigResButton.update(mouseX, mouseY);
         AStarButton.update(mouseX, mouseY);
         dijkstrasButton.update(mouseX, mouseY);
+        weightedButton.update(mouseX, mouseY);
 
         if (inputHandeler.isMouseClicked()) {
             if (easyButton.isClicked(mouseX, mouseY, true)) {
@@ -112,6 +129,8 @@ public class SettingsScreen extends ScreenAdapter {
                 if (pathfinder != null) pathfinder.setAStar(true);
             } else if (dijkstrasButton.isClicked(mouseX, mouseY, true)) {
                 if (pathfinder != null) pathfinder.setAStar(false);
+            } else if (weightedButton.isClicked(mouseX, mouseY, true)) {
+            if (pathfinder != null) pathfinder.toggleWeights();
             }
             inputHandeler.resetMouseClick();
         }
@@ -124,6 +143,7 @@ public class SettingsScreen extends ScreenAdapter {
         bigResButton.draw(main.getSr(), main.getBatch(), main.getFont());
         AStarButton.draw(main.getSr(), main.getBatch(), main.getFont());
         dijkstrasButton.draw(main.getSr(), main.getBatch(), main.getFont());
+        weightedButton.draw(main.getSr(), main.getBatch(), main.getFont());
 
 
         main.getBatch().begin();
@@ -136,7 +156,7 @@ public class SettingsScreen extends ScreenAdapter {
         main.getFont().draw(main.getBatch(), "RESOLUTION", settingsStartX + columnWidth + columnWidth / 2f - 100f, (screenHeight / 2f) + 170f);
         main.getFont().draw(main.getBatch(), "PATHFINDING", settingsStartX + 2 * columnWidth + columnWidth / 2f - 100f, (screenHeight / 2f) + 170f);
         main.getFont().getData().setScale(1.5f);
-        main.getFont().draw(main.getBatch(), "Current: " + screenManager.getGameScreen().getDifficulty(), settingsStartX + columnWidth / 2f - 85f, hardButton.getY() - 40f);
+        main.getFont().draw(main.getBatch(), "Current: " + difficultyText, settingsStartX + columnWidth / 2f - 85f, hardButton.getY() - 40f);
         main.getFont().draw(main.getBatch(), "Current: " + (int)screenWidth + " x " + (int)screenHeight, settingsStartX + columnWidth + columnWidth / 2f - 100f, bigResButton.getY() - 40f);
         main.getFont().draw(main.getBatch(), "Current: " + pathfinderText, settingsStartX + columnWidth + columnWidth + columnWidth / 2f - 75f, hardButton.getY() - 40f);
 

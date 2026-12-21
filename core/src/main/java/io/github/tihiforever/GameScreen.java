@@ -9,8 +9,6 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.MathUtils;
 
-import java.nio.file.Path;
-import java.util.Random;
 import java.util.ArrayList;
 
 public class GameScreen extends ScreenAdapter {
@@ -57,7 +55,7 @@ public class GameScreen extends ScreenAdapter {
 
     private int previousFines = 0;
 
-    private boolean degbugMode = false;
+    private boolean degbugMode = true;
     private boolean showPlayerStats = false;
     private boolean showMiniMap = true;
 
@@ -78,14 +76,16 @@ public class GameScreen extends ScreenAdapter {
         playerStats = new PlayerStats();
         jobManager = new JobManager(graph, pathfinder, upgradeManager, 5, playerStats, difficulty);
         randomEventManager = new RandomEventManager(graph);
-        miniMap = new MiniMap(city, taxi, upgradeManager);
-        npcManager = new NPCManager(NPCgraph, NPCpathfinder, taxi, playerStats, upgradeManager, city, graph.getNodes().size() / 3);
+        miniMap = new MiniMap(city, taxi, upgradeManager, degbugMode);
+        npcManager = new NPCManager(NPCgraph, NPCpathfinder, taxi, playerStats, upgradeManager, city, graph.getNodes().size() / 2);
         npcs = npcManager.getNpcs();
         startNode = graph.getClosestNode(taxi.getX(), taxi.getY());
         if (!graph.getNodes().isEmpty()) {
             endNode = graph.getNodes().get((int) (Math.random() * graph.getNodes().size()));
             pathfinder.startSearch(startNode, endNode);
         }
+
+        playerStats.addMoney(5000);
     }
 
     @Override
@@ -98,6 +98,7 @@ public class GameScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
+        Gdx.graphics.setTitle("Taxi Game | FPS: " + Gdx.graphics.getFramesPerSecond());
         float screenWidth = Gdx.graphics.getWidth();
         float screenHeight = Gdx.graphics.getHeight();
 
@@ -135,6 +136,13 @@ public class GameScreen extends ScreenAdapter {
         if (inputHandeler.getLastKeyPressed() == Input.Keys.R) {
             taxi.setX(graph.getClosestNode(taxi.getX(), taxi.getY()).getX() - taxi.getWidth());
             taxi.setY(graph.getClosestNode(taxi.getX(), taxi.getY()).getY() - taxi.getHeight());
+            taxi.setSpeed(0);
+            taxi.getHitbox().setPosition(taxi.getX(), taxi.getY());
+            inputHandeler.clearLastKeyPressed();
+        }
+        if (inputHandeler.getLastKeyPressed() == Input.Keys.E) {
+            taxi.setX(graph.getClosestNode(taxi.getX()+1000, taxi.getY()).getX() - taxi.getWidth());
+            taxi.setY(graph.getClosestNode(taxi.getX()+1000, taxi.getY()).getY() - taxi.getHeight());
             taxi.setSpeed(0);
             taxi.getHitbox().setPosition(taxi.getX(), taxi.getY());
             inputHandeler.clearLastKeyPressed();
@@ -351,7 +359,7 @@ public class GameScreen extends ScreenAdapter {
         main.getSr().setProjectionMatrix(camera.combined);
         main.getSr().begin(ShapeRenderer.ShapeType.Filled);
 
-        city.draw(main.getSr());
+        city.draw(main.getSr(), camera);
 
         if(degbugMode || visualisationEnabled) graph.draw(main.getSr());
         randomEventManager.draw(main.getSr());
