@@ -22,7 +22,6 @@ public class Taxi extends Car{
 
     public void update(){
         float dt = Gdx.graphics.getDeltaTime();
-        savePreviousPosition();
 
         tileTypes road = city.roadType(getRow(), getCol());
 
@@ -42,9 +41,7 @@ public class Taxi extends Car{
         }
 
         float steeringMultiplier = (1f - (Math.abs(speed) / maxSpeed) * 0.6f) * handlingMultiplier;
-        previousX = x;
-        previousY = y;
-        previousRotation = rotation;
+        savePrevious();
 
         if (collisionTimer <= 0){
 
@@ -95,6 +92,8 @@ public class Taxi extends Car{
             if(right) rotation -= turnSpeed * steeringMultiplier * dt;
         }
 
+        turn = rotation - previousRotation;
+        
         updateHitbox();
     }
 

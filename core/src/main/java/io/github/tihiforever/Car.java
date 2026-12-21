@@ -3,6 +3,7 @@ package io.github.tihiforever;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Intersector;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Polygon;
 
 public class Car {
@@ -16,6 +17,7 @@ public class Car {
     protected float rotation;
     protected float speed;
     protected Polygon hitbox;
+    protected float turn;
 
     // constants
     protected float maxSpeed = 1400f;
@@ -34,6 +36,7 @@ public class Car {
     protected float previousX;
     protected float previousY;
     protected float previousRotation;
+    protected float previousSpeed;
 
     public Car(float x, float y, City city) {
         this.x = x;
@@ -67,9 +70,25 @@ public class Car {
         sr.rect(4f, height - 2f, 13f, 6f);
         sr.rect(width - 17f, height - 2f, 13f, 6f);
 
-        sr.setColor(Color.RED);
+        sr.setColor(0.4f, 0f, 0f, 1f);
+
+        if (speed < 0) sr.setColor(Color.WHITE);
+        if (Math.abs(speed) < Math.abs(previousSpeed)) sr.setColor(Color.RED);
+
         sr.rect(4f, -4f, 13f, 6f);
         sr.rect(width - 17f, -4f, 13f, 6f);
+
+        sr.setColor(Color.ORANGE);
+
+        if (turn > 0) {
+            sr.rect(4f, height - 2f, 13f, 6f);
+            sr.rect(4f, -4f, 13f, 6f);
+        }
+
+        if (turn < 0) {
+            sr.rect(width - 17f, height - 2f, 13f, 6f);
+            sr.rect(width - 17f, -4f, 13f, 6f);
+        }
 
         sr.identity();
     }
@@ -88,26 +107,21 @@ public class Car {
         return Intersector.overlapConvexPolygons(hitbox, other.hitbox);
     }
 
-    public void savePreviousPosition() {
+    public void savePrevious() {
         previousX = x;
         previousY = y;
         previousRotation = rotation;
+        previousSpeed = speed;
     }
 
     public void resolveCollision(float bounceSpeed) {
         x = previousX;
         y = previousY;
         rotation = previousRotation;
+        previousSpeed = speed;
 
         updateHitbox();
         bounce(bounceSpeed);
-    }
-
-    public void rollback() {
-        x = previousX;
-        y = previousY;
-        rotation = previousRotation;
-        updateHitbox();
     }
 
     public float getCollisionTimer() {

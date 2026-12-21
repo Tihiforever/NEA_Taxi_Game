@@ -70,7 +70,7 @@ public class NPC extends Car {
         if (path == null || path.isEmpty()) return;
         if (fineCooldown > 0) fineCooldown -=dt;
 
-        savePreviousPosition();
+        savePrevious();
 
         if (collisionTimer > 0) {
             collisionTimer -= dt;
@@ -145,14 +145,15 @@ public class NPC extends Car {
         }
 
         float distance = (float) Math.sqrt(dx * dx + dy * dy);
+        turn = 0;
 
         if (currentWaypoint > 0 && currentWaypoint < path.size() - 1) {
             Node previous = path.get(currentWaypoint - 1);
             Node next = path.get(currentWaypoint + 1);
 
-            if (previous.getRow() != next.getRow() && previous.getCol() != next.getCol()) {
-                speed *= MathUtils.clamp(distance / 200f, 0.4f, 1f);
-            }
+            if (previous.getRow() != next.getRow() && previous.getCol() != next.getCol()) speed *= MathUtils.clamp(distance / 200f, 0.4f, 1f);
+
+            if (distance < 350f) turn = (target.getX() - previous.getX()) * (next.getY() - target.getY()) - (target.getY() - previous.getY()) * (next.getX() - target.getX());
         }
 
         if (currentWaypoint == 0 || distance <= speed * dt) {
@@ -175,7 +176,7 @@ public class NPC extends Car {
         tileTypes taxiRoad = city.roadType(taxi.getRow(), taxi.getCol());
 
         int speedLimit;
-        if (road == null) speedLimit = 1000;
+        if (taxiRoad == null) speedLimit = 1000;
         else speedLimit = taxiRoad.speedLimit;
 
         if (isPoPo && fineCooldown <=0 && taxi.getSpeed() > speedLimit) {
