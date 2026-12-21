@@ -30,6 +30,8 @@ public class NPC extends Car {
     private final float detectionRadius = 400f;
 
     private float stuckTimer = 0;
+    private float knockbackX;
+    private float knockbackY;
 
     public NPC(Graph graph, Pathfinder pathfinder, Taxi taxi, PlayerStats playerStats, UpgradeManager upgradeManager, City city) {
         super(0, 0, city);
@@ -73,8 +75,8 @@ public class NPC extends Car {
         if (collisionTimer > 0) {
             collisionTimer -= dt;
 
-            x += MathUtils.cosDeg(rotation) * speed * dt;
-            y += MathUtils.sinDeg(rotation) * speed * dt;
+            x += knockbackX * dt;
+            y += knockbackY * dt;
 
             updateHitbox();
             return;
@@ -128,7 +130,7 @@ public class NPC extends Car {
         if (speed < 5) stuckTimer += dt;
         else stuckTimer = 0;
 
-        if (stuckTimer >= 1) {
+        if (stuckTimer >= 3) {
             do {
                 currentNode = graph.getNodes().get(random.nextInt(graph.getNodes().size()));
             } while (currentNode.isBlocked());
@@ -196,6 +198,13 @@ public class NPC extends Car {
         Cell curr = city.getGrid()[getRow()][getCol()];
         float closest = 200f;
 
+        float tx = taxi.getX() - x;
+        float ty = taxi.getY() - y;
+
+        if (Math.abs(ty) < 40 && dx * tx > 0) closest = Math.min(closest, Math.abs(tx));
+
+        if (Math.abs(tx) < 40 && dy * ty > 0) closest = Math.min(closest, Math.abs(ty));
+
         for (NPC other : curr.getOccupants()){
             if (other == this) continue;
 
@@ -213,6 +222,16 @@ public class NPC extends Car {
         }
 
         return closest;
+    }
+
+    public void knockback(float dx, float dy, float force) {
+        float distance = Vector2.len(dx, dy);
+        if (distance == 0) return;
+
+        knockbackX = dx / distance * force;
+        knockbackY = dy / distance * force;
+        collisionTimer = 0.25f;
+        stuckTimer = 0;
     }
 
     public boolean isPoPo() {return isPoPo;}

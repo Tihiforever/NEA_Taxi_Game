@@ -315,8 +315,8 @@ public class GameScreen extends ScreenAdapter {
                 float dx = npc.getX() - taxi.getX();
                 float dy = npc.getY() - taxi.getY();
 
-                npc.setRotation(MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees);
-                npc.resolveCollision(Math.max(400f, Math.abs(taxi.getSpeed())));
+                npc.knockback(dx, dy, MathUtils.clamp(Math.abs(taxi.getSpeed()), 400f, 800f));
+                taxi.resolveCollision(taxiBounceSpeed);
 
                 taxi.resolveCollision(taxiBounceSpeed);
 
