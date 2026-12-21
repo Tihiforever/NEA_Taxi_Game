@@ -75,7 +75,7 @@ public class GameScreen extends ScreenAdapter {
         upgradeManager = new UpgradeManager();
         playerStats = new PlayerStats();
         jobManager = new JobManager(graph, pathfinder, upgradeManager, 5, playerStats, difficulty);
-        randomEventManager = new RandomEventManager(graph);
+        randomEventManager = new RandomEventManager(graph, NPCgraph);
         miniMap = new MiniMap(city, taxi, upgradeManager, degbugMode);
         npcManager = new NPCManager(NPCgraph, NPCpathfinder, taxi, playerStats, upgradeManager, city, graph.getNodes().size() / 2);
         npcs = npcManager.getNpcs();
@@ -131,6 +131,11 @@ public class GameScreen extends ScreenAdapter {
         }
         if (inputHandeler.getLastKeyPressed() == Input.Keys.U) {
             screenManager.setScreen(Screen_Type.UPGRADE_SCREEN);
+            inputHandeler.clearLastKeyPressed();
+        }
+        if (degbugMode && inputHandeler.getLastKeyPressed() == Input.Keys.O) {
+            Node node = graph.getClosestNode(taxi.getX(), taxi.getY());
+            randomEventManager.createEvent(node);
             inputHandeler.clearLastKeyPressed();
         }
         if (inputHandeler.getLastKeyPressed() == Input.Keys.R) {

@@ -11,6 +11,7 @@ import java.util.Random;
 public class RandomEventManager {
 
     private Graph graph;
+    private Graph NPCgraph;
     private Random random = new Random();
     private ArrayList<RandomEvent> events = new ArrayList<>();
 
@@ -21,8 +22,9 @@ public class RandomEventManager {
     private int currentEvent = 0;
     private Node taxiNode;
 
-    public RandomEventManager(Graph graph) {
+    public RandomEventManager(Graph graph, Graph NPCgraph) {
         this.graph = graph;
+        this.NPCgraph = NPCgraph;
         eventTimer = random.nextFloat() * 15 + 5;
     }
 
@@ -34,7 +36,9 @@ public class RandomEventManager {
             event.update(delta);
 
             if (event.getRemainingTime() <= 0) {
-                event.getNode().setBlocked(false);
+                Node node = event.getNode();
+                node.setBlocked(false);
+                NPCgraph.getClosestNode(node.getX(), node.getY()).setBlocked(false);
                 events.remove(i);
             }
         }
@@ -76,6 +80,11 @@ public class RandomEventManager {
 
         Node node = availableNodes.get(random.nextInt(availableNodes.size()));
 
+        createEvent(node);
+    }
+
+    public void createEvent(Node node) {
+        if (node.isBlocked()) return;
         float chance = random.nextFloat();
         float duration;
 
@@ -86,6 +95,8 @@ public class RandomEventManager {
         String eventType = eventTypes[random.nextInt(eventTypes.length)];
 
         node.setBlocked(true);
+        NPCgraph.getClosestNode(node.getX(), node.getY()).setBlocked(true);
+
         events.add(new RandomEvent(node, eventType, duration));
     }
 
@@ -113,8 +124,8 @@ public class RandomEventManager {
         float distance = getDistance(taxiNode, node);
 
         String text = event.getEventType();
-        text += "\nLocation: (" + node.getRow() + ", " + node.getCol() + ")";
-        text += "\nTaxi position: (" + taxiNode.getRow() + ", " + taxiNode.getCol() + ")";
+        text += "\nLocation: (" + node.getCol() + ", " + node.getRow() + ")";
+        text += "\nTaxi position: (" + taxiNode.getCol() + ", " + taxiNode.getRow() + ")";
 
         if (distance != Float.MAX_VALUE) text += "\nDistance: " + Math.round(distance) + " units";
         else text += "\nDistance: Route unavailable";
