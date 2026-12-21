@@ -127,7 +127,7 @@ public class NPC extends Car {
         float gap = carInFront(dx, dy);
         speed *= MathUtils.clamp((gap - 100) / 100, 0, 1);
 
-        if (speed < 5) stuckTimer += dt;
+        if (speed < 1) stuckTimer += dt;
         else stuckTimer = 0;
 
         if (stuckTimer >= 3) {
@@ -145,6 +145,15 @@ public class NPC extends Car {
         }
 
         float distance = (float) Math.sqrt(dx * dx + dy * dy);
+
+        if (currentWaypoint > 0 && currentWaypoint < path.size() - 1) {
+            Node previous = path.get(currentWaypoint - 1);
+            Node next = path.get(currentWaypoint + 1);
+
+            if (previous.getRow() != next.getRow() && previous.getCol() != next.getCol()) {
+                speed *= MathUtils.clamp(distance / 200f, 0.4f, 1f);
+            }
+        }
 
         if (currentWaypoint == 0 || distance <= speed * dt) {
             x = tx;
