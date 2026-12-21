@@ -141,8 +141,13 @@ public class GameScreen extends ScreenAdapter {
             inputHandeler.clearLastKeyPressed();
         }
         if (inputHandeler.getLastKeyPressed() == Input.Keys.E) {
-            taxi.setX(graph.getClosestNode(taxi.getX()+1000, taxi.getY()).getX() - taxi.getWidth());
-            taxi.setY(graph.getClosestNode(taxi.getX()+1000, taxi.getY()).getY() - taxi.getHeight());
+            Node current = graph.getClosestNode(taxi.getX(), taxi.getY());
+            int index = graph.getNodes().indexOf(current) + 1;
+            if (index >= graph.getNodes().size()) index = 0;
+            Node next = graph.getNodes().get(index);
+
+            taxi.setX(next.getX() - taxi.getWidth());
+            taxi.setY(next.getY() - taxi.getHeight());
             taxi.setSpeed(0);
             taxi.getHitbox().setPosition(taxi.getX(), taxi.getY());
             inputHandeler.clearLastKeyPressed();
@@ -302,7 +307,7 @@ public class GameScreen extends ScreenAdapter {
             if (Math.abs(taxi.getY() - npc.getY()) > 100) continue;
 
             if (taxi.collidesWith(npc) && taxi.getCollisionTimer() <= 0 && npc.getCollisionTimer() <= 0) {
-                float dx = npc.getX() - taxi.getY();
+                float dx = npc.getX() - taxi.getX();
                 float dy = npc.getY() - taxi.getY();
 
                 npc.setRotation(MathUtils.atan2(dy, dx) * MathUtils.radiansToDegrees);

@@ -113,11 +113,11 @@ public class SettingsScreen extends ScreenAdapter {
         weightedButton.update(mouseX, mouseY);
 
         if (inputHandeler.isMouseClicked()) {
-            if (easyButton.isClicked(mouseX, mouseY, true)) {
+            if (easyButton.isClicked(mouseX, mouseY, true) && screenManager.getGameScreen() != null) {
                 screenManager.getGameScreen().setDifficulty(Difficulty.EASY);
-            } else if (normalButton.isClicked(mouseX, mouseY, true)) {
+            } else if (normalButton.isClicked(mouseX, mouseY, true) && screenManager.getGameScreen() != null) {
                 screenManager.getGameScreen().setDifficulty(Difficulty.NORMAL);
-            } else if (hardButton.isClicked(mouseX, mouseY, true)) {
+            } else if (hardButton.isClicked(mouseX, mouseY, true) && screenManager.getGameScreen() != null) {
                 screenManager.getGameScreen().setDifficulty(Difficulty.HARD);
             } else if (smallResButton.isClicked(mouseX, mouseY, true)) {
                 Gdx.graphics.setWindowedMode(800, 600);
